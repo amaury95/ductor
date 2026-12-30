@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package exercises.typing.v1;
+
+// Type the answer to each prompt from memory.
+message Typing {
+  // BCP 47 code of the answers' language, e.g. "de".
+  string language = 1;
+  // Shown with every item, e.g. "Capital letters count."
+  optional string instructions = 2;
+  repeated TypingItem items = 3;
+}
+
+message TypingItem {
+  string id = 1;
+  // What the learner reads: a word, a sentence or a situation.
+  string prompt = 2;
+  // Every accepted answer, matched exactly, the main one first. Nouns include
+  // their article.
+  repeated string answers = 3;
+  // Shown before answering, e.g. "Noun with article".
+  optional string hint = 4;
+  // Shown after an attempt, in the answers' language: an example, a sentence
+  // pattern or a worked solution.
+  optional string note = 5;
+}

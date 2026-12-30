@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package exercises.choice.v1;
+
+// Complete a text in which every gap has its own options. Nothing is graded until
+// all gaps are filled and the learner reveals the answers.
+message GapChoice {
+  // BCP 47 code of the language of the text and options, e.g. "de".
+  string language = 1;
+  optional string instructions = 2;
+  // The text, with one {{gap-id}} marker for every gap. Separate sentences are
+  // paragraphs of their own.
+  string text = 3;
+  // In the order of the text.
+  repeated ChoiceGap gaps = 4;
+}
+
+message ChoiceGap {
+  string id = 1;
+  // A question that helps to choose, e.g. "Where are the keys?"
+  optional string prompt = 2;
+  // Each one once. Shown in a random order.
+  repeated string options = 3;
+  // One of the options.
+  string answer = 4;
+  // Shown after the reveal: the rule behind the answer.
+  optional string note = 5;
+}

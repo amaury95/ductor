@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package exercises.progress.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// What the progress messages of the exercise types share. Each type's own
+// message, such as `LettersProgress`, sits beside its content.
+
+// One line of an exercise's activity log. It holds IDs rather than prompts, to
+// keep progress small: the text comes from the content when the log is copied.
+message LogEntry {
+  google.protobuf.Timestamp at = 1;
+  LogOutcome outcome = 2;
+  // The item acted on. Lesson-wide events and restarts have none.
+  optional string id = 3;
+  // What the learner wrote or chose. Absent after a pass.
+  optional string answer = 4;
+}
+
+enum LogOutcome {
+  LOG_OUTCOME_UNSPECIFIED = 0;
+  LOG_OUTCOME_CORRECT = 1;
+  LOG_OUTCOME_MISTAKE = 2;
+  LOG_OUTCOME_PASS = 3;
+  LOG_OUTCOME_VIEWED = 4;
+  LOG_OUTCOME_READ = 5;
+  LOG_OUTCOME_UNREAD = 6;
+  LOG_OUTCOME_LISTENED = 7;
+  // A book: the place the learner read up to (id: the page and chapter as text).
+  LOG_OUTCOME_REACHED = 8;
+  // The learner started the round again.
+  LOG_OUTCOME_RESTART = 9;
+}
+
+// How often the learner was right, was wrong and passed.
+message PracticeCounts {
+  uint32 correct = 1;
+  uint32 mistakes = 2;
+  uint32 passes = 3;
+}
+
+// The retry queue of a practice exercise.
+message PracticeRound {
+  // The item shown next. Absent once the round is complete.
+  optional string current_id = 1;
+  // The items after the current one, including scheduled retries.
+  repeated string queue = 2;
+  bool completed = 3;
+  // Totals across every round of this exercise.
+  PracticeCounts totals = 4;
+  // Typed recall and concept cards: each item's run of spaced correct answers
+  // this round. 0 marks an item just missed.
+  map<string, uint32> hits = 5;
+}

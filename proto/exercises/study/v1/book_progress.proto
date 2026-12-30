@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package exercises.study.v1;
+
+import "exercises/progress/v1/progress.proto";
+import "google/protobuf/timestamp.proto";
+
+// What is saved about a learner's work on `Book`.
+message BookProgress {
+  // The exact place, as an EPUB CFI: where the reader reopens.
+  optional string cfi = 1;
+  // The page the learner is on, counted from 1.
+  optional uint32 page = 2;
+  // How many pages the book has.
+  optional uint32 pages = 3;
+  // The contents entry that page belongs to.
+  optional string chapter = 4;
+  // When the learner last turned a page.
+  google.protobuf.Timestamp read_at = 5;
+  repeated exercises.progress.v1.LogEntry log = 6;
+}

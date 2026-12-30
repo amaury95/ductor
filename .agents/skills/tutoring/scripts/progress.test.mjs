@@ -1,0 +1,571 @@
+// Run: node --test .agents/skills/tutoring/scripts/progress.test.mjs
+// Made-up course and answers: never put a learner's real logs in the repository.
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import {
+  describeItem,
+  difference,
+  findItem,
+  parseLog,
+  readContent,
+  rulePattern,
+  skillOf,
+  skillStates,
+} from "./progress.mjs";
+
+const script = join(dirname(fileURLToPath(import.meta.url)), "progress.mjs");
+const temp = [];
+
+after(() =>
+  temp.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
+);
+
+/** A project with one German topic of two exercises, and a store that's set up. */
+function project() {
+  const root = mkdtempSync(join(tmpdir(), "progress-"));
+
+  temp.push(root);
+  const words = [
+    ["bread", "das Brot"],
+    ["milk", "die Milch"],
+    ["cheese", "der Käse"],
+  ].map(([english, answer]) => ({
+    id: english,
+    type: "noun",
+    english,
+    answers: [answer],
+  }));
+
+  mkdirSync(join(root, "content/de/a1/food"), { recursive: true });
+  for (const n of [1, 2])
+    writeFileSync(
+      join(root, `content/de/a1/food/words-${n}.json`),
+      JSON.stringify({
+        key: `de.a1.food.words-${n}`,
+        kind: "vocabulary-production",
+        data: { words },
+      }),
+    );
+  writeFileSync(
+    join(root, "course.ts"),
+    `export const courses: Record<string, unknown[]> = { de: [{ id: "a1", title: "Beginner", topics: [{ id: "food", title: "Food", exercises: [
+      { title: "Words 1", route: "de/a1/food/words-1" }, { title: "Words 2", route: "de/a1/food/words-2" }] }] }] };`,
+  );
+  mkdirSync(join(root, "data/courses/de"), { recursive: true });
+  writeFileSync(
+    join(root, "data/courses/de/rules.tsv"),
+    "id\tdescription\tpattern\nnoun-gender\tder, die or das with a noun\t^(der|die|das) \\p{Lu}\n",
+  );
+  const dir = join(root, "progress");
+  const run = (args, input) => {
+    const r = spawnSync("node", [script, ...args, "--dir", dir], {
+      input,
+      encoding: "utf8",
+    });
+
+    return { ok: r.status === 0, out: r.stdout + r.stderr };
+  };
+
+  execFileSync("node", [
+    script,
+    "init",
+    "--dir",
+    dir,
+    "--lang",
+    "de",
+    "--course-data",
+    join(root, "course.ts"),
+    "--content",
+    join(root, "content"),
+  ]);
+  const events = () =>
+    readFileSync(join(dir, "de/a1/events.jsonl"), "utf8")
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l));
+
+  return { dir, run, events };
+}
+
+const log = ({
+  exercise = "Words 1",
+  exported = "2026-05-01 10:10",
+  rounds,
+}) => `Ductor exercise log
+===================
+Exercise: ${exercise}
+Course:   A1 Beginner, Food
+Exported: ${exported}
+
+Summary
+-------
+In this log: 3 correct, 2 mistakes, 0 passed (60% accuracy)
+
+${rounds.join("\n\n")}
+`;
+const round1 = `Round 1, first try: 1/3 items right
+-----------------------------------
+
+1. 2026-05-01 10:01  Mistake
+   Task:     milk
+   Answer:   der Milch
+   Expected: die Milch
+
+2. 2026-05-01 10:01  Mistake
+   Task:     milk
+   Answer:   der Milch
+   Expected: die Milch
+
+3. 2026-05-01 10:02  Passed
+   Task:     cheese
+   Expected: der Käse`;
+const clean = (n) => `Round ${n}, first try: 3/3 items right
+-----------------------------------
+
+No mistakes.`;
+
+test("a log becomes attempts, a score and the answers that were right", () => {
+  const { run, events } = project();
+  const r = run(["import"], log({ rounds: [round1] }));
+
+  assert.ok(r.ok, r.out);
+  const all = events();
+
+  assert.equal(
+    all.filter((e) => e.type === "attempt").length,
+    3,
+    "the repeated mistake counts twice",
+  );
+  assert.equal(new Set(all.map((e) => e.id)).size, all.length);
+  const round = all.find((e) => e.type === "round");
+
+  assert.deepEqual(round.score, [1, 3]);
+  assert.deepEqual(round.right, [{ item: "bread", skill: "word:das Brot" }]);
+});
+
+test("the same log again, or a longer one, adds only what's new", () => {
+  const { run, events } = project();
+
+  run(["import"], log({ rounds: [round1] }));
+  const before = events().length;
+
+  assert.match(run(["import"], log({ rounds: [round1] })).out, /nothing new/);
+  // Logs copied before the app was renamed
+  assert.match(
+    run(
+      ["import"],
+      log({ rounds: [round1] }).replace("Ductor", "Language Builder"),
+    ).out,
+    /nothing new/,
+  );
+  assert.equal(events().length, before);
+  run(
+    ["import"],
+    log({ exported: "2026-05-02 09:00", rounds: [round1, clean(2)] }),
+  );
+  assert.equal(events().length, before + 1);
+  assert.match(
+    run(["import"], log({ rounds: [round1] })).out,
+    /nothing new/,
+    "an older export",
+  );
+});
+
+test("logs mangled by chat apps give the same events", () => {
+  const text = log({ rounds: [round1, clean(2)] });
+  const forms = [
+    text,
+    text
+      .replace(/^[-=]+$/gm, "")
+      .replace(/^\s+/gm, "")
+      .replace(/^\d+\. /gm, ""),
+    text.replace(/\s+/g, " "),
+  ].map((form) => {
+    const { run, events } = project();
+    const r = run(["import"], form);
+
+    assert.ok(r.ok, r.out);
+
+    return events();
+  });
+
+  assert.deepEqual(forms[1], forms[0]);
+  assert.deepEqual(forms[2], forms[0]);
+});
+
+test("a round that contradicts the saved one is refused until it's named a new history", () => {
+  const { run } = project();
+  const other = round1.replaceAll("der Milch", "das Milch");
+
+  run(["import"], log({ rounds: [round1] }));
+  const r = run(
+    ["import"],
+    log({ exported: "2026-05-03 09:00", rounds: [other] }),
+  );
+
+  assert.ok(!r.ok);
+  assert.match(r.out, /--history 2/);
+  assert.ok(
+    run(
+      ["import", "--history", "2"],
+      log({ exported: "2026-05-03 09:00", rounds: [other] }),
+    ).ok,
+  );
+});
+
+test("an unfinished round saves its score but claims no right answers", () => {
+  const { run, events } = project();
+
+  run(["import"], log({ rounds: [round1.replace("1/3", "0/2")] }));
+  assert.deepEqual(events().find((e) => e.type === "round").right, []);
+});
+
+test("causes decide what counts, and the learner's word beats the agent's", () => {
+  const { run, events, dir } = project();
+
+  run(["import"], log({ rounds: [round1] }));
+  const ids = events()
+    .filter((e) => e.outcome === "mistake")
+    .map((e) => e.id)
+    .join(",");
+  const state = () => readFileSync(join(dir, "de/a1/STATE.md"), "utf8");
+
+  assert.match(state(), /2 mistakes have no cause yet/);
+  assert.ok(run(["judge", ids, "--cause", "gap", "--rules", "noun-gender"]).ok);
+  assert.match(state(), /word:die Milch · 2 gaps/);
+  assert.match(state(), /noun-gender · weak · 2 gaps/);
+  run(["judge", ids, "--cause", "typo", "--by-learner"]);
+  run(["judge", ids, "--cause", "gap"]);
+  assert.doesNotMatch(state(), /word:die Milch/);
+  assert.match(state(), /word:der Käse · 1 gap/, "a pass is a gap by itself");
+});
+
+test("words seen for the first time count as nothing, passes included", () => {
+  const { run, events, dir } = project();
+
+  run(["import"], log({ rounds: [round1] }));
+  const { route } = events().find((e) => e.outcome === "pass");
+
+  assert.match(run(["judge", route, "--cause", "new"]).out, /Judged 3 as new/);
+  const state = readFileSync(join(dir, "de/a1/STATE.md"), "utf8");
+
+  assert.doesNotMatch(state, /[1-9] gaps?|no cause yet/);
+  assert.match(run(["judge", route, "--cause", "new"]).out, /Judged 0/);
+});
+
+test("rules come from the fixed list", () => {
+  const { run, events } = project();
+
+  run(["import"], log({ rounds: [round1] }));
+  const { id } = events().find((e) => e.outcome === "mistake");
+  const r = run(["judge", id, "--cause", "gap", "--rules", "gender-of-nouns"]);
+
+  assert.ok(!r.ok);
+  assert.match(r.out, /Unknown rule: gender-of-nouns.*noun-gender/s);
+  assert.ok(
+    run(["rule", "de", "food-words", "Food vocabulary", "(Brot|Milch|Käse)$"])
+      .ok,
+  );
+  assert.ok(run(["judge", id, "--cause", "gap", "--rules", "food-words"]).ok);
+});
+
+test("a decision needs a reason and an exercise that exists, and shows in the index", () => {
+  const { run, dir } = project();
+
+  run(["import"], log({ rounds: [round1] }));
+  assert.ok(!run(["decide", "de/a1", "--next", "de/a1/food/words-2"]).ok);
+  assert.ok(
+    !run(["decide", "de/a1", "--next", "de/a1/food/words-9", "--why", "x"]).ok,
+  );
+  assert.ok(
+    run([
+      "decide",
+      "de/a1",
+      "--next",
+      "de/a1/food/words-2",
+      "--verdict",
+      "reinforce",
+      "--why",
+      "Milch is weak",
+    ]).ok,
+  );
+  assert.match(
+    readFileSync(join(dir, "INDEX.tsv"), "utf8"),
+    /de\/a1\tactive\tfood\tde\/a1\/food\/words-2\t/,
+  );
+});
+
+test("a store works without the app: answers are added as JSON", () => {
+  const root = mkdtempSync(join(tmpdir(), "progress-"));
+
+  temp.push(root);
+  const dir = join(root, "progress");
+  const run = (args, input) =>
+    spawnSync("node", [script, ...args, "--dir", dir], {
+      input,
+      encoding: "utf8",
+    });
+
+  assert.equal(run(["brief"]).status, 1, "says it isn't set up");
+  assert.equal(run(["init", "--lang", "fr"]).status, 0);
+  const r = run(
+    ["add", "fr/a1"],
+    JSON.stringify([
+      { expected: "le pain", answer: "la pain", outcome: "mistake" },
+      { expected: "le lait", answer: "le lait", outcome: "correct" },
+    ]),
+  );
+
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(run(["brief", "fr/a1"]).stdout, /1 to check, 1 learning/);
+  assert.equal(run(["check"]).status, 0);
+});
+
+test("init keeps hand-written files, and check notices edits to generated ones", () => {
+  const { run, dir } = project();
+
+  mkdirSync(join(dir, "de/a1"), { recursive: true });
+  writeFileSync(join(dir, "de/a1/STATE.md"), "my notes\n");
+  run(["init"]);
+  run(["import"], log({ rounds: [round1] }));
+  run(["init"]);
+  assert.equal(
+    readFileSync(join(dir, "legacy/de/a1/STATE.md"), "utf8"),
+    "my notes\n",
+  );
+  assert.deepEqual(readdirSync(join(dir, "legacy/de/a1")), ["STATE.md"]);
+  assert.ok(run(["check"]).ok);
+  writeFileSync(join(dir, "de/a1/STATE.md"), "edited\n");
+  assert.ok(!run(["check"]).ok);
+});
+
+const right = (at, n) => ({
+  type: "round",
+  id: `r${n}`,
+  round: `x#1.${n}`,
+  at,
+  route: "x",
+  kind: "vocabulary-production",
+  score: [1, 1],
+  right: [{ item: "milk", skill: "word:die Milch" }],
+});
+const wrong = (at, id) => ({
+  type: "attempt",
+  id,
+  at,
+  route: "x",
+  item: "milk",
+  skill: "word:die Milch",
+  outcome: "mistake",
+  answer: "der Milch",
+});
+const gap = (attempt, rules) => ({
+  type: "judge",
+  attempt,
+  cause: "gap",
+  by: "agent",
+  rules,
+});
+
+test("solid needs two different days, and a new gap starts over", () => {
+  const state = (...events) =>
+    skillStates(events).find((s) => s.skill === "word:die Milch");
+
+  assert.equal(
+    state(right("2026-05-01T10:00", 1), right("2026-05-01T18:00", 2)).state,
+    "learning",
+  );
+  const solid = state(
+    right("2026-05-01T10:00", 1),
+    right("2026-05-03T10:00", 2),
+  );
+
+  assert.equal(solid.state, "solid");
+  assert.equal(solid.due, "2026-05-06");
+  const weak = state(
+    right("2026-05-01T10:00", 1),
+    right("2026-05-03T10:00", 2),
+    wrong("2026-05-04T10:00", "a"),
+    gap("a"),
+  );
+
+  assert.equal(weak.state, "weak");
+  assert.equal(weak.due, "2026-05-05");
+});
+
+test("choosing from options never makes a skill solid", () => {
+  const seen = [right("2026-05-01T10:00", 1), right("2026-05-03T10:00", 2)].map(
+    (e) => ({ ...e, kind: "cloze-choice" }),
+  );
+
+  assert.equal(skillStates(seen)[0].state, "learning");
+});
+
+test("a rule stays weak on a day with a mistake, whatever else was right", () => {
+  const rules = new Map([
+    ["noun-gender", { pattern: rulePattern("^(der|die|das) \\p{Lu}") }],
+  ]);
+  const state = (...events) =>
+    skillStates(events, rules).find((s) => s.skill === "rule:noun-gender")
+      .state;
+  const day1 = [
+    wrong("2026-05-01T10:00", "a"),
+    gap("a", ["noun-gender"]),
+    right("2026-05-01T11:00", 1),
+  ];
+
+  assert.equal(state(...day1), "weak");
+  assert.equal(state(...day1, right("2026-05-02T11:00", 2)), "learning");
+  assert.equal(
+    state(...day1, right("2026-05-02T11:00", 2), right("2026-05-03T11:00", 3)),
+    "solid",
+  );
+});
+
+test("word edges in patterns work next to å and ü", () => {
+  assert.ok(rulePattern("\\bså\\b").test("ikke så godt"));
+  assert.ok(!rulePattern("\\bså\\b").test("sået"));
+});
+
+test("differences are described, not judged", () => {
+  assert.equal(difference("Das ist gut", "Das ist gut."), "punctuation only");
+  assert.equal(difference("meine Mutter", "Meine Mutter"), "capitals only");
+  assert.equal(difference("der Milch", "die Milch"), "der→die");
+});
+
+test("answers over several lines and AI reviews are kept", () => {
+  const parsed = parseLog(
+    log({
+      rounds: [
+        "Round 1, first try: 0/1 items right\n\n1. 2026-05-01 10:01  Mistake\n   Task:     Prove it\n   Answer:\n      First line\n      Second line\n   Expected: A proof\n   Review:\n      Step 2 is missing",
+      ],
+    }),
+  );
+  const [entry] = parsed.rounds[0].entries;
+
+  assert.equal(entry.answer, "First line\nSecond line");
+  assert.equal(entry.review, "Step 2 is missing");
+});
+
+test("it also runs through a linked skill folder", () => {
+  const root = mkdtempSync(join(tmpdir(), "progress-"));
+
+  temp.push(root);
+  symlinkSync(dirname(script), join(root, "linked"));
+  const r = spawnSync("node", [join(root, "linked/progress.mjs")], {
+    encoding: "utf8",
+  });
+
+  assert.match(r.stdout, /brief \[course\]/);
+});
+
+test("typed-production items are found in older and newer logs", () => {
+  const item = {
+    id: "a",
+    label: "Umformen",
+    prompt: "Er fragt.",
+    context: "Um.",
+    answers: ["Er stellt eine Frage."],
+  };
+  const content = { kind: "typed-production", data: { items: [item] } };
+
+  for (const task of ["Umformen — Er fragt. — Um.", "Er fragt."])
+    assert.equal(findItem(content, { task }), item);
+  assert.equal(findItem(content, { task: "Er geht." }), undefined);
+});
+
+test("scenario items are found in older and newer logs", () => {
+  const items = [
+    { id: "a", situation: "A friend is late.", options: [] },
+    {
+      id: "b",
+      situation: "n is even.",
+      prompt: "Which is right?",
+      options: [],
+    },
+  ];
+  const content = { kind: "scenario-choice", data: { items } };
+
+  for (const [task, item] of [
+    ["A friend is late.", items[0]],
+    ["What do you do? A friend is late.", items[0]],
+    ["n is even.", items[1]],
+    ["Which is right? n is even.", items[1]],
+  ])
+    assert.equal(findItem(content, { task }), item);
+});
+
+test("gaps are found in older and newer logs", () => {
+  const passage = [
+    { id: "a", prompt: "Lücke 1: Was passt?", options: [] },
+    { id: "b", prompt: "Lücke 2: Was passt?", options: [] },
+  ];
+  const sentences = [
+    { id: "a", prompt: "Which form?", text: "Ich {{gap}} hier.", options: [] },
+    { id: "b", prompt: "What does it mean?", text: "Er hilft.", options: [] },
+  ];
+
+  for (const [items, task, item] of [
+    [passage, "Lücke 2: Was passt?", passage[1]],
+    [passage, "Gap 2", passage[1]],
+    [sentences, "Which form? Ich ___ hier.", sentences[0]],
+    [sentences, "What does it mean? Er hilft.", sentences[1]],
+    [sentences, "What does it mean? Er hilft. → ___", sentences[1]],
+  ])
+    assert.equal(
+      findItem({ kind: "cloze-choice", data: { items } }, { task }),
+      item,
+    );
+});
+
+test("files in the schema's format are read as the app's log shows them", () => {
+  const read = (type, exercise) => readContent({ key: "k", [type]: exercise });
+  const typing = read("typing", {
+    items: [{ id: "a", prompt: "table", answers: ["der Tisch"] }],
+  });
+  const choice = read("multipleChoice", {
+    items: [
+      {
+        id: "a",
+        context: "n is even.",
+        prompt: "Which?",
+        options: [{ text: "no" }, { text: "yes", correct: true }],
+      },
+    ],
+  });
+  const gaps = read("gapChoice", {
+    text: "Ich {{a}} hier.\n\nDu {{b}} da.",
+    gaps: [
+      { id: "a", answer: "bin", options: ["bin", "ist"] },
+      { id: "b", prompt: "Which?", answer: "bist", options: ["bin", "bist"] },
+    ],
+  });
+
+  for (const [content, kind, task, id, expected] of [
+    [typing, "typing", "table", "a", "der Tisch"],
+    [choice, "multiple-choice", "Which? n is even.", "a", "yes"],
+    [gaps, "gap-choice", "Gap 1", "a", "bin"],
+    [gaps, "gap-choice", "Which? Du ___ da.", "b", "bist"],
+  ]) {
+    const item = findItem(content, { task });
+
+    assert.equal(content.kind, kind);
+    assert.equal(item?.id, id);
+    assert.equal(describeItem(kind, item).expected, expected);
+  }
+  assert.equal(skillOf("typing", "r", "a", "der Tisch"), "word:der Tisch");
+});

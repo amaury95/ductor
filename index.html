@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+    />
+    <title>Ductor</title>
+    <meta
+      name="description"
+      content="Ductor is an agentic learning platform. It's free, and works online or offline."
+    />
+    <link href="./logo/icon.svg" rel="icon" type="image/svg+xml" />
+    <link href="./logo/icon-180.png" rel="apple-touch-icon" />
+    <link href="./manifest.webmanifest" rel="manifest" />
+    <meta name="apple-mobile-web-app-title" content="Ductor" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..700&family=Literata:opsz,wght@7..72,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Apply the saved theme (see src/theme.ts) before the first paint, so it doesn't flash.
+      try {
+        var theme = localStorage.getItem("theme");
+        if (
+          theme === "dark" ||
+          (theme !== "light" &&
+            matchMedia("(prefers-color-scheme: dark)").matches)
+        )
+          document.documentElement.classList.add("dark");
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <!-- For crawlers that don't run the app. -->
+    <noscript>
+      <h1>Ductor</h1>
+      <p>
+        Ductor is an agentic learning platform. It's free, and works online or offline. Your progress stays on this device.
+      </p>
+      <p>
+        <a href="#/privacy">Privacy Policy</a>
+        <a href="#/terms">Terms of Service</a>
+      </p>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

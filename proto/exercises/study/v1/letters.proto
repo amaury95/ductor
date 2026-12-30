@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package exercises.study.v1;
+
+// An alphabet, one letter at a time.
+message Letters {
+  repeated Letter letters = 1;
+}
+
+message Letter {
+  string upper = 1;
+  string lower = 2;
+  // The letter's name, in the language itself.
+  string name = 3;
+  // How it sounds, explained in English.
+  string sound = 4;
+  LetterExample example = 5;
+}
+
+message LetterExample {
+  string word = 1;
+  string translation = 2;
+}

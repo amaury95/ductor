@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package exercises.study.v1;
+
+// A recording to listen to.
+message Audio {
+  // The MP3, as a path under public/content.
+  string audio = 1;
+  optional string intro = 2;
+}

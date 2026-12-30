@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package exercises.self_check.v1;
+
+// Recall an idea from memory, reveal it and grade yourself.
+message ConceptCards {
+  optional string intro = 1;
+  repeated ConceptCard cards = 2;
+}
+
+message ConceptCard {
+  string id = 1;
+  // The recall cue, a question.
+  string prompt = 2;
+  // The idea to recall, one or two sentences.
+  string answer = 3;
+  // A concrete line or behaviour that shows the idea.
+  optional string example = 4;
+  optional string source = 5;
+}

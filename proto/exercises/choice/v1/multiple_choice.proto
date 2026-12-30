@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package exercises.choice.v1;
+
+// Answer one question at a time by picking the correct option. The answer shows
+// right after each choice, and a missed item comes back.
+message MultipleChoice {
+  // BCP 47 code of the language of the texts, e.g. "en".
+  string language = 1;
+  // Shown with every item.
+  optional string instructions = 2;
+  repeated MultipleChoiceItem items = 3;
+}
+
+message MultipleChoiceItem {
+  string id = 1;
+  // What the question is about, e.g. a situation, a claim or a sentence.
+  optional string context = 2;
+  // The question.
+  string prompt = 3;
+  // Shown in a random order, so no text may refer to an option's position.
+  repeated MultipleChoiceOption options = 4;
+  // Shown after an attempt: the explanation or the rule behind the answer.
+  optional string note = 5;
+}
+
+message MultipleChoiceOption {
+  // Unique within the item.
+  string text = 1;
+  // True for exactly one option of an item.
+  bool correct = 2;
+  // Why this option works or not, shown after an attempt.
+  optional string note = 3;
+}

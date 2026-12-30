@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package exercises.choice.v1;
+
+// Complete a text from one bank of options that all gaps share, each used at most
+// once. Nothing is graded until all gaps are filled and the learner reveals the answers.
+message GapBank {
+  // BCP 47 code of the language of the text and options, e.g. "de".
+  string language = 1;
+  optional string instructions = 2;
+  // The text, with one {{gap-id}} marker for every gap.
+  string text = 3;
+  // Each one once: every gap's answer, and options that fit nowhere. Shown in a
+  // random order.
+  repeated string options = 4;
+  // In the order of the text.
+  repeated GapBankGap gaps = 5;
+}
+
+message GapBankGap {
+  string id = 1;
+  // One of the options, and no other gap's answer.
+  string answer = 2;
+  // Shown after the reveal: why the answer fits.
+  optional string note = 3;
+}

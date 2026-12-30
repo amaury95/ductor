@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package exercises.study.v1;
+
+// An EPUB to read.
+message Book {
+  // The EPUB, as a path under public/content.
+  string book = 1;
+  optional string intro = 2;
+  // BCP 47 code of the book's language, e.g. "de".
+  string language = 3;
+}

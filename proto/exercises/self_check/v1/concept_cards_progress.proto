@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package exercises.self_check.v1;
+
+import "exercises/progress/v1/progress.proto";
+
+// What is saved about a learner's work on `ConceptCards`.
+message ConceptCardsProgress {
+  // Lifetime counts by item ID.
+  map<string, exercises.progress.v1.PracticeCounts> items = 1;
+  exercises.progress.v1.PracticeRound round = 2;
+  repeated exercises.progress.v1.LogEntry log = 3;
+}

@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package assignment.v1;
+
+import "exercises/choice/v1/gap_bank.proto";
+import "exercises/choice/v1/gap_choice.proto";
+import "exercises/choice/v1/multiple_choice.proto";
+import "exercises/self_check/v1/concept_cards.proto";
+import "exercises/study/v1/audio.proto";
+import "exercises/study/v1/book.proto";
+import "exercises/study/v1/explanation.proto";
+import "exercises/study/v1/letters.proto";
+import "exercises/typing/v1/typing.proto";
+
+// One assignment: a stable key, and exactly one exercise.
+//
+// Exercise types are grouped by topic. Everything stays in v1: when a type
+// changes, its files are converted with it.
+//
+// In every type, fields marked `optional` may be left out. Everything else is
+// required by the app, although Protobuf itself doesn't enforce it. Item IDs are
+// permanent and unique within their assignment: the learner's progress is stored
+// under them.
+message Assignment {
+  // Stable ID the learner's progress is stored under, e.g. "de.a1.alphabet.letters".
+  string key = 1;
+
+  // The exercise: its type, version and content.
+  oneof content {
+    exercises.study.v1.Explanation explanation = 2;
+    exercises.study.v1.Letters letters = 3;
+    exercises.study.v1.Audio audio = 4;
+    exercises.study.v1.Book book = 5;
+    exercises.typing.v1.Typing typing = 6;
+    exercises.choice.v1.MultipleChoice multiple_choice = 7;
+    exercises.choice.v1.GapChoice gap_choice = 8;
+    exercises.choice.v1.GapBank gap_bank = 9;
+    exercises.self_check.v1.ConceptCards concept_cards = 10;
+  }
+}

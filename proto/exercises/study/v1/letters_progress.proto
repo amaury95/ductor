@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package exercises.study.v1;
+
+import "exercises/progress/v1/progress.proto";
+
+// What is saved about a learner's work on `Letters`.
+message LettersProgress {
+  // The letter open last (its upper case), to continue from there.
+  optional string last_letter = 1;
+  repeated exercises.progress.v1.LogEntry log = 2;
+}
