@@ -1,6 +1,6 @@
 # Concept cards
 
-The learner recalls an idea, may write it down, turns the card over to see the answer and grades themselves. A card leaves after two right answers with others in between. For rules, definitions and key ideas, and for a first look at new words.
+The learner recalls an idea, may write it down, and presses **OK** or **I don’t know**. The card turns over to show the answer. After **OK** they go on with **Next**, or with **Missed** if they were wrong. **I don’t know** counts as a pass. A card leaves after two right answers with others in between. For rules, definitions and key ideas, and for a first look at new words.
 
 ```bash
 node .agents/skills/tutoring/scripts/add-concept-cards.mjs es/beginner/food/cards-1 --title "Key ideas" <<'JSON'

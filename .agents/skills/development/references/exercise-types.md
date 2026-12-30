@@ -10,7 +10,7 @@ Keep these behaviours when you change a view:
 - **Typing:** answers must match exactly, except for whitespace and Unicode form. A wrong answer is compared word by word with the first accepted one. German near misses are named (capitals, article, umlauts, ß), and a noun on its own shows its article in its gender colour. `language` chooses the special-letter buttons.
 - **Multiple choice:** the answer shows right after each choice. Keys 1–9 pick an option.
 - **Gap choice and gap bank:** nothing shows whether an answer is right until every gap is filled and the learner presses **Reveal answers**. What was filled in is saved. An unknown marker stays visible as text.
-- **Concept cards:** after revealing, the focus is on **Not yet**, so pressing Enter doesn't inflate the grades.
+- **Concept cards:** the learner says **OK** or **I don’t know** before the card turns over. After **OK** the back offers **Next** and **Missed**, and after **I don’t know** only **Next**, which counts as a pass. Nothing is saved until then.
 - **Audio:** saves the place every 5 seconds and on pause, and continues from there.
 - **Book:** [foliate-js](https://github.com/johnfactotum/foliate-js) shows the EPUB. Its API isn't stable and it has no types, so the version is pinned and [foliate.d.ts](../../../../src/exercises/foliate.d.ts) declares what we use: check the reader after an upgrade. The place is saved as an EPUB CFI, and as a page of 1,500 bytes, which is the same on every device.
 

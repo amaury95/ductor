@@ -21,7 +21,7 @@ description: Change, test, build, commit and deploy the Ductor app itself. Cover
 - **Never commit** `.env`, `public/content/`, or anything in `content/`, `data/` and `progress/` except their READMEs. Git ignores them all.
 - **Use additive changes to fix problems.** No force pushes, hard resets, or stashing work that isn't yours.
 
-To deploy, run `npm run build`, then `npm run deploy`. It pushes `dist` to `buildlanguage/buildlanguage.github.io`, which serves https://buildlanguage.github.io. If content changed, run `make encrypt` first. Open tabs keep the old version until they are reloaded.
+To deploy, run `make deploy 2>&1 | grep -v -i key`. It encrypts the content, builds the app and pushes `dist` to `buildlanguage/buildlanguage.github.io`, which serves https://buildlanguage.github.io. Open tabs keep the old version until they are reloaded.
 
 ## Commands
 

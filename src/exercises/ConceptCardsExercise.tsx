@@ -1,12 +1,9 @@
 import type { ExerciseProps } from "@/content/types";
-import type {
-  ConceptCards,
-  ConceptCard,
-} from "@/gen/exercises/self_check/v1/concept_cards_pb";
+import type { ConceptCards } from "@/gen/exercises/self_check/v1/concept_cards_pb";
 import type { PracticeOutcome } from "./practice";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Xmark } from "@gravity-ui/icons";
+import { ArrowRight, Check, Xmark } from "@gravity-ui/icons";
 import { Button, Label, TextArea, TextField } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
@@ -19,28 +16,22 @@ import {
 
 import { ConceptCardsProgressSchema } from "@/gen/exercises/self_check/v1/concept_cards_progress_pb";
 import LoadingBody from "@/components/LoadingBody";
-import AttemptFooter from "@/components/practice/AttemptFooter";
 import FlipCard from "@/components/practice/FlipCard";
 import { en as labels } from "@/components/practice/labels";
+import OutcomeHeading from "@/components/practice/OutcomeHeading";
 import PracticeProgress from "@/components/practice/PracticeProgress";
 import RoundComplete from "@/components/practice/RoundComplete";
 
 /*
  * Free recall of a principle or technique, graded by the learner. Ideas can't be matched
- * letter for letter like vocabulary, so the learner recalls (ideally writing a few words),
- * reveals the answer and says honestly whether they had it. Rounds use the shared spaced
- * recall rules: two spaced "I had it" answers clear a card (Roediger & Butler 2011;
- * Dunlosky et al. 2013). Behaviour modelling works best when the learning points are rules
+ * letter for letter like vocabulary, so the learner recalls (ideally writing a few words)
+ * and says whether they know it before the card turns over. The answer can still show that
+ * they missed it. Rounds use the shared spaced recall rules: two spaced correct answers clear
+ * a card (Roediger & Butler 2011; Dunlosky et al. 2013). Behaviour modelling works best when the learning points are rules
  * behind the behaviour (Taylor et al. 2005), which is what these cards hold.
  */
 
-type Reveal = {
-  card: ConceptCard;
-  note: string;
-  outcome?: PracticeOutcome;
-};
-
-/** Recall a principle from memory, reveal it, and grade yourself honestly. */
+/** Recall a principle from memory, say whether you know it, and check yourself on the back. */
 export default function ConceptCardsExercise({
   content,
 }: ExerciseProps<ConceptCards>) {
@@ -53,18 +44,16 @@ export default function ConceptCardsExercise({
   );
   const { round } = practice;
   const [note, setNote] = useState("");
-  const [reveal, setReveal] = useState<Reveal>();
-  const continueRef = useRef<HTMLButtonElement>(null);
-  const gradeRef = useRef<HTMLButtonElement>(null);
+  /** What the learner said on the front. Set while the back shows. */
+  const [claim, setClaim] = useState<"correct" | "pass">();
+  const nextRef = useRef<HTMLButtonElement>(null);
 
-  const current = cards.find((card) => card.id === round.currentId);
-  const card = reveal?.card ?? current;
+  const card = cards.find((entry) => entry.id === round.currentId);
   const upcoming = [round.currentId, ...round.queue].filter(Boolean);
 
   useEffect(() => {
-    if (reveal?.outcome) continueRef.current?.focus();
-    else if (reveal) gradeRef.current?.focus();
-  }, [reveal]);
+    if (claim) nextRef.current?.focus();
+  }, [claim]);
 
   if (practice.status === "loading") return <LoadingBody />;
 
@@ -94,16 +83,14 @@ export default function ConceptCardsExercise({
         title={`All ${cards.length} ideas recalled`}
         onRestart={() => {
           practice.restart();
-          setReveal(undefined);
-          setNote("");
         }}
       />
     );
 
-  const grade = (outcome: PracticeOutcome) => {
-    if (!reveal || reveal.outcome) return;
-    practice.record(reveal.card.id, outcome, reveal.note || undefined);
-    setReveal({ ...reveal, outcome });
+  const next = (outcome: PracticeOutcome) => {
+    practice.record(card.id, outcome, note.trim() || undefined);
+    setNote("");
+    setClaim(undefined);
   };
 
   return (
@@ -124,71 +111,52 @@ export default function ConceptCardsExercise({
 
         <FlipCard
           back={
-            reveal && (
+            claim && (
               <>
                 <h2 className="border-b border-separator pb-4 text-muted">
                   {card.prompt}
                 </h2>
-                {reveal.note && (
+                {claim === "pass" && (
+                  <OutcomeHeading labels={labels} outcome={claim} />
+                )}
+                {note.trim() && (
                   <div>
                     <p className="text-xs font-semibold tracking-wide text-muted uppercase">
                       You recalled
                     </p>
-                    <p className="mt-1 whitespace-pre-line">{reveal.note}</p>
+                    <p className="mt-1 whitespace-pre-line">{note.trim()}</p>
                   </div>
                 )}
                 <div className="rounded-2xl bg-surface-secondary px-4 py-3">
-                  <p className="text-lg font-medium">{reveal.card.answer}</p>
-                  {reveal.card.example && (
+                  <p className="text-lg font-medium">{card.answer}</p>
+                  {card.example && (
                     <p className="mt-2 text-sm">
                       <span className="font-semibold">Example:</span>{" "}
-                      {reveal.card.example}
+                      {card.example}
                     </p>
                   )}
-                  {reveal.card.source && (
-                    <p className="mt-2 text-xs text-muted">
-                      {reveal.card.source}
-                    </p>
+                  {card.source && (
+                    <p className="mt-2 text-xs text-muted">{card.source}</p>
                   )}
                 </div>
 
-                {!reveal.outcome ? (
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm font-semibold">
-                      Did you have the core idea?
-                    </p>
-                    <div className="flex gap-2">
-                      <Button
-                        ref={gradeRef}
-                        variant="secondary"
-                        onPress={() => grade("mistake")}
-                      >
-                        <Xmark />
-                        Not yet
-                      </Button>
-                      <Button onPress={() => grade("correct")}>
-                        <Check />I had it
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <AttemptFooter
-                    comesBackIn={upcoming.indexOf(reveal.card.id)}
-                    continueRef={continueRef}
-                    counts={practice.countsById?.[reveal.card.id]}
-                    isLast={round.completed}
-                    labels={labels}
-                    onContinue={() => {
-                      setNote("");
-                      setReveal(undefined);
-                    }}
-                  />
-                )}
+                <div className="mt-auto flex justify-end gap-2 border-t border-separator pt-5">
+                  {claim === "correct" && (
+                    <Button variant="secondary" onPress={() => next("mistake")}>
+                      <Xmark />
+                      Missed
+                    </Button>
+                  )}
+                  <Button ref={nextRef} onPress={() => next(claim)}>
+                    Next
+                    <ArrowRight />
+                  </Button>
+                </div>
               </>
             )
           }
           image={card.image}
-          outcome={reveal?.outcome}
+          outcome={claim}
         >
           <h2 className="text-xl leading-relaxed font-semibold text-balance sm:text-2xl">
             {card.prompt}
@@ -198,7 +166,7 @@ export default function ConceptCardsExercise({
             className="mt-6 flex flex-col gap-3 border-t border-separator pt-5"
             onSubmit={(event) => {
               event.preventDefault();
-              if (current) setReveal({ card: current, note: note.trim() });
+              setClaim("correct");
             }}
           >
             <TextField
@@ -214,24 +182,18 @@ export default function ConceptCardsExercise({
                 rows={2}
               />
             </TextField>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-muted">
-                Try to recall before revealing.
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onPress={() => {
-                    if (!current) return;
-                    practice.record(current.id, "pass");
-                    setReveal({ card: current, note: "", outcome: "pass" });
-                  }}
-                >
-                  {labels.pass}
-                </Button>
-                <Button type="submit">Reveal</Button>
-              </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                onPress={() => setClaim("pass")}
+              >
+                I don’t know
+              </Button>
+              <Button type="submit">
+                <Check />
+                OK
+              </Button>
             </div>
           </form>
         </FlipCard>
