@@ -35,6 +35,7 @@ Quote `'JSON'` as shown, so the shell leaves the text alone.
 | `--title "…"` | The name in the sidebar. Required, except with `--replace` |
 | `--dry-run` | Check everything and print the result, without writing |
 | `--current` | Also make it the exercise on the home page |
+| `--next <route>` | Where **Next exercise** leads, if not to the one that follows in the course. New exercises only |
 | `--topic-title "…"` | Create the topic, if the course doesn't have it yet |
 | `--topic <id>` | Put it in another topic than the one in the route |
 | `--replace` | Overwrite an exercise that was never published. Keeps its key and title |
@@ -45,6 +46,12 @@ Quote `'JSON'` as shown, so the shell leaves the text alone.
 A new exercise goes at the end of its topic, so add the exercises of a topic in teaching order. A new course or level needs the owner, and the [course-design skill](../../course-design/SKILL.md).
 
 If a check fails, the script says what to fix and writes nothing.
+
+## The next exercise
+
+At the end of an exercise, **Next exercise** opens the one that follows in the course, also across topics. The last one of a course has no button.
+
+**For every new exercise, decide where it should lead.** If that isn't the one that follows, such as when a repeat of an earlier exercise should lead back to the current topic, set it with `--next <route>`. That exercise must exist already, so add it first. Leave exercises that are already in the course as they are.
 
 ## The home page
 

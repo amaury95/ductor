@@ -9,6 +9,7 @@ import { Layout } from "@amauryuh/ui";
 import CopyLog from "./CopyLog";
 import GappedText from "./GappedText";
 import { en as labels } from "./labels";
+import NextButton from "./NextButton";
 import { practiceCard } from "./practiceCard";
 import PracticeProgress from "./PracticeProgress";
 
@@ -120,10 +121,11 @@ export default function GapExercise({
                     record={totals}
                     {...gapsForLog(text, gaps)}
                   />
-                  <Button onPress={practice.restart}>
+                  <Button variant="secondary" onPress={practice.restart}>
                     <ArrowRotateLeft />
                     {labels.practiseAgain}
                   </Button>
+                  <NextButton />
                 </div>
               </>
             ) : (

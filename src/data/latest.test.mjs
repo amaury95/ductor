@@ -1,4 +1,4 @@
-// Checks the home page's "latest tasks" selector. Run: node --test src/data/latest.test.mjs
+// Checks the home page's "latest tasks" selector and the links to the next exercise. Run: node --test src/data/latest.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -6,6 +6,7 @@ import {
   courses,
   findExercise,
   latestExercises,
+  nextLink,
   parseExerciseDate,
 } from "./course.ts";
 
@@ -73,4 +74,25 @@ test("dated exercises are still found by their task route", () => {
 
   assert.equal(found?.exercise.title, "Vocabulary 1 · Food and drink");
   assert.equal(found?.topic.id, "food-and-drink");
+});
+
+test("the next exercise is the one that follows, also in the next topic, or the one chosen", () => {
+  const [first, second] = courses.de[0].topics;
+  const { route } = first.exercises.at(-1);
+  const last = courses.de.at(-1).topics.at(-1).exercises.at(-1);
+
+  assert.equal(nextLink(route), `/task/${second.exercises[0].route}`);
+  assert.equal(nextLink(last.route), null);
+  assert.equal(nextLink("de/a1/nowhere"), null);
+  last.next = route;
+  assert.equal(nextLink(last.route), `/task/${route}`);
+  delete last.next;
+});
+
+test("every chosen next exercise exists", () => {
+  for (const { next } of Object.values(courses)
+    .flat()
+    .flatMap((level) => level.topics)
+    .flatMap((topic) => topic.exercises))
+    if (next) assert.ok(findExercise(next), next);
 });

@@ -64,6 +64,7 @@ How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>
 
 - **Write as little code as possible.** Use a library or something the project has before writing your own. Don't write code for one exercise type if it could work for all.
 - **Tests sit beside the code they test.** They run TypeScript directly in Node, so what they import uses relative paths with `.ts`, and no JSX.
+- **Write every context like [NextLinkProvider.tsx](../../../src/providers/NextLinkProvider.tsx):** one file in `src/providers/` with the context, its one-line `use…` hook and its provider.
 - **Use HeroUI v3 components** for controls. Text in the language being learned has the `font-word` class.
 - **Prefix paths to files in `public/` with `import.meta.env.BASE_URL`.**
 - **Keep course content out of the code and the skills.** What is true for one course only belongs in its `content/<language>/COURSE.md` and the `CONTENT.md` of each level, which `make encrypt` keeps out of the published copy.

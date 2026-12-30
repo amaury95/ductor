@@ -23,8 +23,7 @@ import { AssignmentSchema } from "../../../../src/gen/assignment/v1/assignment_p
 const here = dirname(fileURLToPath(import.meta.url));
 
 /** The repository. The tests use a folder of their own. */
-export const root =
-  process.env.DUCTOR_ROOT ?? resolve(here, "../../../..");
+export const root = process.env.DUCTOR_ROOT ?? resolve(here, "../../../..");
 const coursePath = join(root, "src/data/course.ts");
 const site = "https://buildlanguage.github.io/#/task/";
 
@@ -142,8 +141,15 @@ export async function saveCourse(source) {
 
 const now = () => new Date().toISOString().replace(/\.\d+/, "");
 
+const findRoute = (courses, route) =>
+  courses.properties
+    .flatMap((language) => [...language.initializer.elements])
+    .flatMap((level) => [...property(level, "topics").elements])
+    .flatMap((topic) => [...property(topic, "exercises").elements])
+    .find((e) => property(e, "route")?.text === route);
+
 /** course.ts with the exercise at the end of its topic, which is created if it has a title. */
-function withExercise({ route, title, topic, topicTitle, current }) {
+function withExercise({ route, title, topic, topicTitle, current, next }) {
   const { source, courses } = courseTree();
   const [language, level] = route.split("/");
   const levels = property(courses, language);
@@ -158,10 +164,15 @@ function withExercise({ route, title, topic, topicTitle, current }) {
     topics,
     `"${language}" has no level "${level}". A new one needs the owner and the course-design skill.`,
   );
+  check(
+    !next || findRoute(courses, next),
+    `--next: no exercise in course.ts has the route "${next}".`,
+  );
   const entry = JSON.stringify({
     title,
     route,
     ...(current && { date: now() }),
+    next,
   });
   const found = withText(topics, "id", topic);
 
@@ -181,11 +192,7 @@ function withExercise({ route, title, topic, topicTitle, current }) {
 /** Makes an exercise the one the home page shows: the one with the latest date. */
 export async function setCurrent(route) {
   const { source, courses } = courseTree();
-  const exercise = courses.properties
-    .flatMap((language) => [...language.initializer.elements])
-    .flatMap((level) => [...property(level, "topics").elements])
-    .flatMap((topic) => [...property(topic, "exercises").elements])
-    .find((e) => property(e, "route")?.text === route);
+  const exercise = findRoute(courses, route);
 
   check(exercise, `No exercise in course.ts has the route "${route}".`);
   const date = property(exercise, "date");
@@ -246,6 +253,7 @@ export const addExercise = (type, { input = "json", build }) =>
         title: { type: "string" },
         topic: { type: "string" },
         "topic-title": { type: "string" },
+        next: { type: "string" },
         key: { type: "string" },
         language: { type: "string" },
         file: { type: "string" },
@@ -275,6 +283,7 @@ export const addExercise = (type, { input = "json", build }) =>
     const old = existsSync(path) && JSON.parse(readFileSync(path, "utf8"));
 
     if (values.replace) {
+      check(!values.next, "--next is for new exercises only.");
       check(
         old,
         `content/${route}.json doesn't exist, so there is nothing to replace.`,
@@ -357,6 +366,7 @@ export const addExercise = (type, { input = "json", build }) =>
         topic: values.topic ?? route.split("/")[2],
         topicTitle: values["topic-title"],
         current: values.current,
+        next: values.next,
       });
 
     if (values["dry-run"]) {

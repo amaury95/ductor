@@ -13,24 +13,30 @@ import MultipleChoiceExercise from "./MultipleChoiceExercise";
 import TypingExercise from "./TypingExercise";
 import GapBankExercise from "./GapBankExercise";
 
+import { NextLinkProvider } from "@/providers/NextLinkProvider";
 import { SeedProvider } from "@/providers/SeedProvider";
 
 /**
  * Shows an assignment in the view for its type, and gives the view the place where the learner's
- * progress on it is saved, and a random seed (`useSeed`).
+ * progress on it is saved, a random seed (`useSeed`) and the link to the next exercise (`useNextLink`).
  */
 export default function Assignment({
   uuid,
   assignment,
+  next,
 }: {
   /** The assignment's permanent ID; the learner's progress is saved under it. */
   uuid: string;
   assignment: AssignmentModel;
+  /** The link to the next exercise, or null if there is none. */
+  next: string | null;
 }) {
   return (
     <Data.Store storeKey={uuid}>
       <SeedProvider>
-        <AssignmentView content={assignment.content} />
+        <NextLinkProvider next={next}>
+          <AssignmentView content={assignment.content} />
+        </NextLinkProvider>
       </SeedProvider>
     </Data.Store>
   );

@@ -10,9 +10,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { en } from "./labels";
 
-import { useTaskRoute } from "@/components/taskRoute";
 import { findExercise } from "@/data/course";
 import { formatLog } from "@/exercises/log";
+import { useTaskRoute } from "@/providers/TaskRouteProvider";
 
 export type ExerciseLog = {
   entries: LogEntry[];

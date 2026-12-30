@@ -10,6 +10,8 @@ export type Exercise = {
    * The home page shows the exercise with the latest date.
    */
   date?: string;
+  /** Optional route of the exercise to go to next, if it isn't the one that follows in the course. */
+  next?: string;
 };
 
 export type Topic = {
@@ -1696,6 +1698,21 @@ export function findExercise(route: string) {
             return { language, level, topic, exercise };
 
   return undefined;
+}
+
+/** The link to the exercise after this one in its course, or null after the last. */
+export function nextLink(route: string) {
+  const found = findExercise(route);
+
+  if (!found) return null;
+  const exercises = courses[found.language]
+    .flatMap((level) => level.topics)
+    .flatMap((topic) => topic.exercises);
+  const next =
+    found.exercise.next ??
+    exercises[exercises.indexOf(found.exercise) + 1]?.route;
+
+  return next ? `/task/${next}` : null;
 }
 
 const isoDateTime =

@@ -154,6 +154,17 @@ test("--current and set-current choose what the home page shows", async () => {
   assert.equal(await current(root), other);
 });
 
+test("--next chooses the exercise to go to next", async () => {
+  const root = project();
+  const next = "es/beginner/food/words";
+
+  run(root, typing(route, { items: [item] }, `--title "T" --next ${next}`));
+  assert.equal(
+    (await exercises(root)).find((e) => e.route === route).next,
+    next,
+  );
+});
+
 test("mistakes are stopped before anything is written", () => {
   const root = project();
   const path = join(root, "src/data/course.ts");
@@ -176,6 +187,14 @@ test("mistakes are stopped before anything is written", () => {
       /isn't the address of a picture/,
     ],
     [typing(route, { items: [item] }, ""), /title/],
+    [
+      typing(
+        route,
+        { items: [item] },
+        '--title "T" --next es/beginner/food/no',
+      ),
+      /--next: no exercise/,
+    ],
     [typing("es/beginner/x", { items: [item] }), /Give one route/],
     [
       typing("es/beginner/nowhere/homework-1", { items: [item] }),

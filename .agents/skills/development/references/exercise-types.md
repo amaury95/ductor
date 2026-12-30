@@ -6,7 +6,7 @@ A type is a message in the schema and a React view that receives it. Its fields,
 
 Keep these behaviours when you change a view:
 
-- **All:** every exercise keeps an activity log, with **Copy log** at the end. Random order comes from `useSeed()`, so it holds while the exercise is open.
+- **All:** every exercise keeps an activity log, with **Copy log** at the end. All except the book also offer **Next exercise** there (`NextButton`). Random order comes from `useSeed()`, so it holds while the exercise is open.
 - **Typing:** answers must match exactly, except for whitespace and Unicode form. A wrong answer is compared word by word with the first accepted one. German near misses are named (capitals, article, umlauts, ß), and a noun on its own shows its article in its gender colour. `language` chooses the special-letter buttons.
 - **Multiple choice:** the answer shows right after each choice. Keys 1–9 pick an option.
 - **Gap choice and gap bank:** nothing shows whether an answer is right until every gap is filled and the learner presses **Reveal answers**. What was filled in is saved. An unknown marker stays visible as text.
@@ -81,7 +81,7 @@ Deploy the view before any content that uses it: older versions show "This app c
 Before you write something, look at what views already share:
 
 - [practice.ts](../../../../src/exercises/practice.ts): the queue and retry rules, answer matching, the word diff and `usePracticeProgress`
-- [components/practice/](../../../../src/components/practice/): the card that turns over, progress, headings, answer comparison, letter keys, footer, round end, gaps and **Copy log**
+- [components/practice/](../../../../src/components/practice/): the card that turns over, progress, headings, answer comparison, letter keys, footer, round end, gaps, **Copy log** and **Next exercise**
 - [SeedProvider.tsx](../../../../src/providers/SeedProvider.tsx) and [sortBySeed.ts](../../../../src/utils/sortBySeed.ts): a random order that stays the same between renders
 - [LoadingBody.tsx](../../../../src/components/LoadingBody.tsx): the spinner while saved progress loads
 

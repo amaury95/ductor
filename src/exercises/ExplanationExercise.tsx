@@ -20,6 +20,7 @@ import {
 } from "@/gen/exercises/progress/v1/progress_pb";
 import LoadingBody from "@/components/LoadingBody";
 import CopyLog from "@/components/practice/CopyLog";
+import NextButton from "@/components/practice/NextButton";
 
 const readDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
@@ -125,7 +126,7 @@ export default function ExplanationExercise({
                 <CircleCheckFill aria-hidden className="size-5 text-success" />
                 Read on {readDate.format(timestampDate(readAt))}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 sm:justify-end">
                 <CopyLog
                   // Lessons read before logging existed still have their date
                   entries={
@@ -145,6 +146,7 @@ export default function ExplanationExercise({
                   <ArrowRotateLeft />
                   Mark as unread
                 </Button>
+                <NextButton />
               </div>
             </>
           ) : (

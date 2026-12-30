@@ -31,7 +31,6 @@ export type PracticeLabels = {
   copyLog: string;
   logCopied: string;
   copyFailed: string;
-  browse: string;
   loadError: string;
 };
 
@@ -78,7 +77,6 @@ export const en: PracticeLabels = {
   copyLog: "Copy log",
   logCopied: "Copied",
   copyFailed: "Couldn’t copy",
-  browse: "Browse course",
   loadError:
     "Progress could not be loaded. You can still practise, but this attempt may not be saved.",
 };

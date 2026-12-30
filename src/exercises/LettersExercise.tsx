@@ -13,6 +13,7 @@ import { LettersProgressSchema } from "@/gen/exercises/study/v1/letters_progress
 import { LogOutcome } from "@/gen/exercises/progress/v1/progress_pb";
 import LoadingBody from "@/components/LoadingBody";
 import CopyLog from "@/components/practice/CopyLog";
+import NextButton from "@/components/practice/NextButton";
 
 /** Learn an alphabet: one letter in detail, with every letter below to jump to. */
 export default function LettersExercise({ content }: ExerciseProps<Letters>) {
@@ -92,7 +93,7 @@ export default function LettersExercise({ content }: ExerciseProps<Letters>) {
           </ol>
 
           {index === letters.length - 1 && (
-            <div className="flex justify-center">
+            <div className="flex flex-wrap justify-center gap-3">
               <CopyLog
                 describe={(id) => {
                   const logged = letters.find((item) => item.upper === id);
@@ -105,6 +106,7 @@ export default function LettersExercise({ content }: ExerciseProps<Letters>) {
                 }}
                 entries={progress.value.log}
               />
+              <NextButton />
             </div>
           )}
         </div>

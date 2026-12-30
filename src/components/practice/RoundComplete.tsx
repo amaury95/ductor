@@ -5,10 +5,10 @@ import type { PracticeLabels } from "./labels";
 
 import { ArrowRotateLeft, CircleCheckFill } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
-import { Layout, useLayout } from "@amauryuh/ui";
-import { useNavigate } from "react-router-dom";
+import { Layout } from "@amauryuh/ui";
 
 import CopyLog from "./CopyLog";
+import NextButton from "./NextButton";
 import { practiceCard } from "./practiceCard";
 
 export type ReviewEntry = {
@@ -42,8 +42,6 @@ export default function RoundComplete({
   language: string;
   onRestart: () => void;
 }) {
-  const navigate = useNavigate();
-  const { setSidebarOpen } = useLayout();
   const attempts = record.correct + record.mistakes + record.passes;
   const tiles = [
     { label: labels.record.correct, value: record.correct },
@@ -117,21 +115,12 @@ export default function RoundComplete({
         )}
 
         <div className="flex flex-wrap justify-center gap-3">
-          <Button onPress={onRestart}>
+          <Button variant="secondary" onPress={onRestart}>
             <ArrowRotateLeft />
             {labels.practiseAgain}
           </Button>
           <CopyLog {...log} labels={labels} record={record} />
-          {/* The home page shows a task too, so on mobile this opens the course list */}
-          <Button
-            variant="secondary"
-            onPress={() => {
-              navigate("/");
-              setSidebarOpen(true);
-            }}
-          >
-            {labels.browse}
-          </Button>
+          <NextButton />
         </div>
       </div>
     </Layout.Body>

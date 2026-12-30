@@ -26,6 +26,7 @@ import { AudioProgressSchema } from "@/gen/exercises/study/v1/audio_progress_pb"
 import { LogOutcome } from "@/gen/exercises/progress/v1/progress_pb";
 import LoadingBody from "@/components/LoadingBody";
 import CopyLog from "@/components/practice/CopyLog";
+import NextButton from "@/components/practice/NextButton";
 import { practiceCard } from "@/components/practice/practiceCard";
 import { mediaUrl } from "@/content/storage";
 import { findExercise } from "@/data/course";
@@ -425,11 +426,10 @@ export default function AudioExercise({
               <CircleCheckFill aria-hidden className="size-5 text-success" />
               Listened on {finishedDate.format(timestampDate(finishedAt))}
             </p>
-            <CopyLog
-              entries={progress.value.log}
-
-              variant="ghost"
-            />
+            <div className="flex flex-wrap gap-2 sm:justify-end">
+              <CopyLog entries={progress.value.log} variant="ghost" />
+              <NextButton />
+            </div>
           </section>
         )}
       </div>
