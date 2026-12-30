@@ -1,6 +1,6 @@
 # How practice rounds are scheduled
 
-`typing` and `concept-cards` share one set of round rules, `spacedRetrieval` in [practice.ts](../../../../src/exercises/practice.ts). `multiple-choice` uses `singleRetrieval`: one correct attempt clears an item, and misses still come back after up to two prompts. `gap-choice` and `gap-bank` have no rounds of items: the whole text is graded at once.
+`typing` uses the round rules described here, `spacedRetrieval` in [practice.ts](../../../../src/exercises/practice.ts). `multiple-choice` and `concept-cards` use `singleRetrieval`: one correct attempt clears an item, and misses still come back after up to two prompts. `gap-choice` and `gap-bank` have no rounds of items: the whole text is graded at once.
 
 1. **Items come in content order.** A round is never shuffled, so content can place contrasts side by side, such as `kein Glas` next to `keine Gläser`.
 2. **Every attempt shows the correct answer.** That includes correct attempts, and passing counts as a miss.

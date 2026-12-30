@@ -9,7 +9,7 @@ import { Layout } from "@amauryuh/ui";
 
 import {
   mostMissed,
-  spacedRetrieval,
+  singleRetrieval,
   totalCounts,
   usePracticeProgress,
 } from "./practice";
@@ -26,9 +26,9 @@ import RoundComplete from "@/components/practice/RoundComplete";
  * Free recall of a principle or technique, graded by the learner. Ideas can't be matched
  * letter for letter like vocabulary, so the learner recalls (ideally writing a few words)
  * and says whether they know it before the card turns over. The answer can still show that
- * they missed it. Rounds use the shared spaced recall rules: two spaced correct answers clear
- * a card (Roediger & Butler 2011; Dunlosky et al. 2013). Behaviour modelling works best when the learning points are rules
- * behind the behaviour (Taylor et al. 2005), which is what these cards hold.
+ * they missed it. The first successful recall clears a card, and a missed one comes back.
+ * Behaviour modelling works best when the learning points are rules behind the behaviour
+ * (Taylor et al. 2005), which is what these cards hold.
  */
 
 /** Recall a principle from memory, say whether you know it, and check yourself on the back. */
@@ -40,7 +40,7 @@ export default function ConceptCardsExercise({
   const practice = usePracticeProgress(
     ConceptCardsProgressSchema,
     ids,
-    spacedRetrieval,
+    singleRetrieval,
   );
   const { round } = practice;
   const [note, setNote] = useState("");
@@ -60,7 +60,7 @@ export default function ConceptCardsExercise({
   if (!card)
     return (
       <RoundComplete
-        description="You recalled every idea twice, spaced apart. Your record carries over to the next round."
+        description="You recalled every idea. Your record carries over to the next round."
         labels={labels}
         language="en"
         log={{

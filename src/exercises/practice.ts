@@ -397,7 +397,8 @@ export function usePracticeProgress<
 
 /**
  * Rounds where one correct attempt clears an item; misses still come back after
- * RETRY_GAP prompts. For choice, where repeating the same choice right away would only test short-term memory.
+ * RETRY_GAP prompts. For choice, where repeating the same choice right away would only test
+ * short-term memory, and for concept cards.
  */
 export const singleRetrieval: RoundRules<PracticeRound> = {
   restore: restoreRound,
