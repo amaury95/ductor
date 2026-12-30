@@ -26,7 +26,7 @@ function files(dir) {
 const unique = (ids) => new Set(ids).size === ids.length;
 const text = (value) => typeof value === "string" && value.trim().length > 0;
 
-/** The assignment in a file, whichever format it is in. */
+/** The assignment in a file. */
 const read = (path) => readAssignment(JSON.parse(readFileSync(path, "utf8")));
 
 const checks = {

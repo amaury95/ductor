@@ -17,7 +17,6 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
-  describeItem,
   difference,
   findItem,
   parseLog,
@@ -45,8 +44,7 @@ function project() {
     ["cheese", "der Käse"],
   ].map(([english, answer]) => ({
     id: english,
-    type: "noun",
-    english,
+    prompt: english,
     answers: [answer],
   }));
 
@@ -56,8 +54,7 @@ function project() {
       join(root, `content/de/a1/food/words-${n}.json`),
       JSON.stringify({
         key: `de.a1.food.words-${n}`,
-        kind: "vocabulary-production",
-        data: { words },
+        typing: { items: words },
       }),
     );
   writeFileSync(
@@ -359,7 +356,7 @@ const right = (at, n) => ({
   round: `x#1.${n}`,
   at,
   route: "x",
-  kind: "vocabulary-production",
+  kind: "typing",
   score: [1, 1],
   right: [{ item: "milk", skill: "word:die Milch" }],
 });
@@ -409,7 +406,7 @@ test("solid needs two different days, and a new gap starts over", () => {
 
 test("choosing from options never makes a skill solid", () => {
   const seen = [right("2026-05-01T10:00", 1), right("2026-05-03T10:00", 2)].map(
-    (e) => ({ ...e, kind: "cloze-choice" }),
+    (e) => ({ ...e, kind: "gap-choice" }),
   );
 
   assert.equal(skillStates(seen)[0].state, "learning");
@@ -473,66 +470,19 @@ test("it also runs through a linked skill folder", () => {
   assert.match(r.stdout, /brief \[course\]/);
 });
 
-test("typed-production items are found in older and newer logs", () => {
-  const item = {
-    id: "a",
-    label: "Umformen",
-    prompt: "Er fragt.",
-    context: "Um.",
-    answers: ["Er stellt eine Frage."],
-  };
-  const content = { kind: "typed-production", data: { items: [item] } };
+test("items can be tagged with a rule, but only those in the exercise", () => {
+  const { run } = project();
+  const tag = (item) => run(["tag", "de/a1/food/words-1", item, "noun-gender"]);
 
-  for (const task of ["Umformen — Er fragt. — Um.", "Er fragt."])
-    assert.equal(findItem(content, { task }), item);
-  assert.equal(findItem(content, { task: "Er geht." }), undefined);
+  assert.match(tag("milk").out, /Tagged milk with noun-gender/);
+  assert.match(tag("beer").out, /Not in de\/a1\/food\/words-1: beer/);
 });
 
-test("scenario items are found in older and newer logs", () => {
-  const items = [
-    { id: "a", situation: "A friend is late.", options: [] },
-    {
-      id: "b",
-      situation: "n is even.",
-      prompt: "Which is right?",
-      options: [],
-    },
-  ];
-  const content = { kind: "scenario-choice", data: { items } };
-
-  for (const [task, item] of [
-    ["A friend is late.", items[0]],
-    ["What do you do? A friend is late.", items[0]],
-    ["n is even.", items[1]],
-    ["Which is right? n is even.", items[1]],
-  ])
-    assert.equal(findItem(content, { task }), item);
+test("nothing is found in an exercise without a file", () => {
+  assert.equal(findItem(readContent(undefined), { task: "milk" }), undefined);
 });
 
-test("gaps are found in older and newer logs", () => {
-  const passage = [
-    { id: "a", prompt: "Lücke 1: Was passt?", options: [] },
-    { id: "b", prompt: "Lücke 2: Was passt?", options: [] },
-  ];
-  const sentences = [
-    { id: "a", prompt: "Which form?", text: "Ich {{gap}} hier.", options: [] },
-    { id: "b", prompt: "What does it mean?", text: "Er hilft.", options: [] },
-  ];
-
-  for (const [items, task, item] of [
-    [passage, "Lücke 2: Was passt?", passage[1]],
-    [passage, "Gap 2", passage[1]],
-    [sentences, "Which form? Ich ___ hier.", sentences[0]],
-    [sentences, "What does it mean? Er hilft.", sentences[1]],
-    [sentences, "What does it mean? Er hilft. → ___", sentences[1]],
-  ])
-    assert.equal(
-      findItem({ kind: "cloze-choice", data: { items } }, { task }),
-      item,
-    );
-});
-
-test("files in the schema's format are read as the app's log shows them", () => {
+test("exercise files are read as the app's log shows them", () => {
   const read = (type, exercise) => readContent({ key: "k", [type]: exercise });
   const typing = read("typing", {
     items: [{ id: "a", prompt: "table", answers: ["der Tisch"] }],
@@ -565,7 +515,7 @@ test("files in the schema's format are read as the app's log shows them", () => 
 
     assert.equal(content.kind, kind);
     assert.equal(item?.id, id);
-    assert.equal(describeItem(kind, item).expected, expected);
+    assert.equal(item.answers[0], expected);
   }
   assert.equal(skillOf("typing", "r", "a", "der Tisch"), "word:der Tisch");
 });

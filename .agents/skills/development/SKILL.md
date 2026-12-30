@@ -11,7 +11,6 @@ description: Change, test, build, commit and deploy the Ductor app itself. Cover
 |---|---|
 | [exercise-types.md](references/exercise-types.md) | Adding or changing an exercise type or its view |
 | [saved-progress.md](references/saved-progress.md) | Anything that touches what the app saves about a learner |
-| [first-format.md](references/first-format.md) | Converting older content files, or changing the code that reads them |
 | [practice-rounds.md](references/practice-rounds.md) | Changing how practice repeats items, and the research behind it |
 
 ## Commit and deploy

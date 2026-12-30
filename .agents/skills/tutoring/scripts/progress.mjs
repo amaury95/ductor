@@ -27,8 +27,6 @@ const CLAIMS = ["weak", "check", "solid"];
 /** Choosing from options or grading yourself proves less than typing the answer, so it never makes a skill solid. */
 const RECOGNITION = new Set([
   "concept-cards",
-  "cloze-choice",
-  "scenario-choice",
   "multiple-choice",
   "gap-choice",
   "gap-bank",
@@ -173,10 +171,9 @@ export function parseLog(input) {
 // ---------------------------------------------------------------------------
 // Course data and exercise content
 
-/** An exercise file as { kind, data }, with each item's prompt and answers as the app's log shows them. */
+/** An exercise file as { key, kind, items }, with each item's prompt and answers as the app's log shows them. */
 export function readContent(file) {
-  // The first format, which most courses still have
-  if (!file || "kind" in file) return file;
+  if (!file) return undefined;
   const [type] = Object.keys(file).filter((field) => field !== "key");
   const exercise = file[type];
   const line = (id) =>
@@ -196,56 +193,19 @@ export function readContent(file) {
           prompt: [prompt, context].filter(Boolean).join(" "),
           answers: [options.find((option) => option.correct).text],
         }))
-      : (exercise.items ?? exercise.cards);
+      : (exercise.items ??
+        exercise.cards?.map((card) => ({ ...card, answers: [card.answer] })) ??
+        []);
 
   return {
     key: file.key,
     kind: type.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
-    data: { items },
+    items,
   };
-}
-
-const itemsIn = (content) =>
-  content?.data?.words ?? content?.data?.items ?? content?.data?.cards ?? [];
-
-/** The prompt and expected answer the app's log shows for an item, per exercise kind. */
-export function describeItem(kind, item) {
-  const answers = item.answers?.length
-    ? item.answers
-    : item.answer
-      ? [item.answer]
-      : [];
-
-  switch (kind) {
-    case "vocabulary-production":
-      return { prompt: item.english, expected: answers[0] };
-    case "typed-production":
-      return {
-        prompt: [item.label, item.prompt, item.context]
-          .filter(Boolean)
-          .join(" — "),
-        expected: answers[0],
-      };
-    case "cloze-choice":
-      return {
-        prompt: [item.prompt, item.text?.replace("{{gap}}", "___")]
-          .filter(Boolean)
-          .join(" "),
-        expected: item.answer,
-      };
-    case "scenario-choice":
-      return { prompt: item.situation, expected: undefined };
-    default:
-      return { prompt: item.prompt, expected: answers[0] };
-  }
 }
 
 const LANGUAGE_KINDS = new Set([
   "concept-cards",
-  "vocabulary-production",
-  "typed-production",
-  "prompted-recall",
-  "cloze-choice",
   "typing",
   "gap-choice",
   "gap-bank",
@@ -265,38 +225,20 @@ export function skillOf(kind, route, itemId, expected) {
   return `${answer.split(" ").length <= 3 ? "word" : "phrase"}:${answer}`;
 }
 
-/** The prompt in newer logs, for the kinds whose logs changed. */
-function newerPrompt(kind, item, index) {
-  if (kind === "typed-production") return oneLine(item.prompt);
-  if (kind === "scenario-choice")
-    return oneLine(`${item.prompt ?? "What do you do?"} ${item.situation}`);
-  // A gap in a passage goes by its number; a question about a sentence, by both
-  if (kind === "cloze-choice")
-    return item.text
-      ? oneLine(`${item.prompt} ${item.text} → ___`)
-      : `Gap ${index + 1}`;
-
-  return undefined;
-}
-
 export function findItem(content, entry) {
   const prompt = entry.task && oneLine(entry.task);
   const expected = entry.expected && oneLine(entry.expected);
-  const all = itemsIn(content).map((item, index) => {
-    const d = describeItem(content.kind, item);
+  const all = (content?.items ?? []).map((item) => {
+    const expected = item.answers?.[0];
 
     return {
       item,
-      prompt: d.prompt && oneLine(d.prompt),
-      newer: newerPrompt(content.kind, item, index),
-      expected: d.expected && oneLine(d.expected),
+      prompt: item.prompt && oneLine(item.prompt),
+      expected: expected && oneLine(expected),
     };
   });
   const byPrompt = all.filter(
-    (i) =>
-      i.prompt === prompt ||
-      (i.newer && i.newer === prompt) ||
-      i.item.id === prompt,
+    (i) => i.prompt === prompt || i.item.id === prompt,
   );
 
   if (byPrompt.length === 1) return byPrompt[0].item;
@@ -466,7 +408,7 @@ class Store {
 /** The events a log adds: its attempts, one result per round, and other activity. */
 export function logEvents(log, exercise, content, existing, history = 1) {
   const { route } = exercise;
-  const total = new Set(itemsIn(content).map((i) => i.id)).size;
+  const total = new Set(content?.items.map((i) => i.id)).size;
   const known = new Map(existing.filter((e) => e.id).map((e) => [e.id, e]));
   const added = [];
   const warnings = [];
@@ -513,7 +455,7 @@ export function logEvents(log, exercise, content, existing, history = 1) {
 
       seen.set(base, copy);
       const expected =
-        entry.expected ?? (item && describeItem(content.kind, item).expected);
+        entry.expected ?? (item && item.answers?.[0]);
 
       return {
         type: "attempt",
@@ -578,7 +520,7 @@ export function logEvents(log, exercise, content, existing, history = 1) {
         `Round ${round.n} covers ${tried} of ${total} items, so its right answers can't be told apart; only the score is saved.`,
       );
     const rightItems = complete
-      ? itemsIn(content)
+      ? content.items
           .filter((i) => !missed.includes(i.id))
           .map((i) => ({
             item: i.id,
@@ -586,7 +528,7 @@ export function logEvents(log, exercise, content, existing, history = 1) {
               content.kind,
               route,
               i.id,
-              describeItem(content.kind, i).expected,
+              i.answers?.[0],
             ),
           }))
       : [];
@@ -1246,9 +1188,8 @@ const commands = {
     if (!names.length)
       fail('Usage: tag <route> <item>[,<item>…]|"*" <rule>[,<rule>…]');
     store.checkRules(course.split("/")[0], names);
-    const ids = itemsIn(
-      store.content(route) ?? fail(`No content for ${route}`),
-    ).map((i) => i.id);
+    const content = store.content(route) ?? fail(`No content for ${route}`);
+    const ids = content.items.map((i) => i.id);
     const wanted = items === "*" ? ["*"] : list(items);
     const unknown = wanted.filter((i) => i !== "*" && !ids.includes(i));
 
