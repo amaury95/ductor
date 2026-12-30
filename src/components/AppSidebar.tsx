@@ -1,15 +1,7 @@
 import { useLayoutEffect } from "react";
 import clsx from "clsx";
-import { ArrowDownToLine, Circle, Globe, TrashBin } from "@gravity-ui/icons";
-import {
-  Accordion,
-  Button,
-  Disclosure,
-  Label,
-  ListBox,
-  Select,
-  Spinner,
-} from "@heroui/react";
+import { ArrowDownToLine, Circle, TrashBin } from "@gravity-ui/icons";
+import { Accordion, Button, Disclosure, Spinner } from "@heroui/react";
 import { useDownload } from "@amauryuh/data";
 import { Layout, useScroller } from "@amauryuh/ui";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -23,6 +15,7 @@ import {
   useNavPath,
   type NavPath,
 } from "@/components/navPath";
+import CourseSelect from "@/components/CourseSelect";
 import Logo from "@/components/Logo";
 import StorageCard from "@/components/StorageCard";
 import { contentUrl } from "@/content/storage";
@@ -33,48 +26,6 @@ import {
   type Level,
   type Topic,
 } from "@/data/course";
-
-function LanguageSelect({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (language: string) => void;
-}) {
-  return (
-    <Select
-      fullWidth
-      value={value}
-      onChange={(key) => typeof key === "string" && onChange(key)}
-    >
-      <Label className="sr-only">Language</Label>
-      {/* Card surface + border so it stands out from the tinted sidebar */}
-      <Select.Trigger className="min-h-11 items-center max-md:min-h-12 gap-2.5 border-separator bg-surface shadow-[0_1px_2px_oklch(0.27_0.05_268/0.08)]">
-        {/* The trigger doesn't center its row; items-center keeps the icon on the text line */}
-        <Globe
-          aria-hidden
-          className="size-4.5 shrink-0 text-muted max-md:size-5"
-        />
-        <Select.Value className="font-word text-base" />
-        <Select.Indicator />
-      </Select.Trigger>
-      <Select.Popover>
-        <ListBox>
-          {languages.map((language) => (
-            <ListBox.Item
-              key={language.id}
-              id={language.id}
-              textValue={language.name}
-            >
-              <span className="font-word">{language.name}</span>
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-          ))}
-        </ListBox>
-      </Select.Popover>
-    </Select>
-  );
-}
 
 /** Downloads the exercise's content for offline use, or removes it from the device. */
 function DownloadButton({ exercise }: { exercise: Exercise }) {
@@ -232,18 +183,20 @@ export default function AppSidebar() {
     <Layout.Sidebar className="border-separator bg-sidebar md:w-80 md:border-r">
       <div className="flex h-full flex-col">
         <div className="shrink-0 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
-          <Layout.SidebarAction className="mb-3">
-            <Link
-              className="inline-flex rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              to="/"
-            >
-              <Logo className="text-xl" />
-            </Link>
-          </Layout.SidebarAction>
-          <LanguageSelect
-            value={language}
-            onChange={(id) => setOpen([id], true)}
-          />
+          <div className="flex items-center justify-between gap-2">
+            <Layout.SidebarAction>
+              <Link
+                className="inline-flex rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                to="/"
+              >
+                <Logo className="text-xl" />
+              </Link>
+            </Layout.SidebarAction>
+            <CourseSelect
+              value={language}
+              onChange={(id) => setOpen([id], true)}
+            />
+          </div>
         </div>
 
         <nav
