@@ -7,20 +7,15 @@ import { ArrowRight, Check, Xmark } from "@gravity-ui/icons";
 import { Button, Label, TextArea, TextField } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import {
-  mostMissed,
-  singleRetrieval,
-  totalCounts,
-  usePracticeProgress,
-} from "./practice";
+import { itemsLeft, resultOf } from "./practice";
+import { countResults } from "./progress";
+import { useProgress } from "./useProgress";
 
-import { ConceptCardsProgressSchema } from "@/gen/exercises/self_check/v1/concept_cards_progress_pb";
-import LoadingBody from "@/components/LoadingBody";
 import FlipCard from "@/components/practice/FlipCard";
 import { en as labels } from "@/components/practice/labels";
 import OutcomeHeading from "@/components/practice/OutcomeHeading";
 import PracticeProgress from "@/components/practice/PracticeProgress";
-import RoundComplete from "@/components/practice/RoundComplete";
+import { Finished } from "@/components/practice/SeeResults";
 
 /*
  * Free recall of a principle or technique, graded by the learner. Ideas can't be matched
@@ -37,58 +32,29 @@ export default function ConceptCardsExercise({
 }: ExerciseProps<ConceptCards>) {
   const { cards, intro } = content;
   const ids = useMemo(() => cards.map((card) => card.id), [cards]);
-  const practice = usePracticeProgress(
-    ConceptCardsProgressSchema,
-    ids,
-    singleRetrieval,
-  );
-  const { round } = practice;
+  const { logs, add } = useProgress();
+  const left = useMemo(() => itemsLeft(ids, logs), [ids, logs]);
   const [note, setNote] = useState("");
   /** What the learner said on the front. Set while the back shows. */
   const [claim, setClaim] = useState<"correct" | "pass">();
   const nextRef = useRef<HTMLButtonElement>(null);
 
-  const card = cards.find((entry) => entry.id === round.currentId);
-  const upcoming = [round.currentId, ...round.queue].filter(Boolean);
+  const card = cards.find((entry) => entry.id === left[0]);
 
   useEffect(() => {
     if (claim) nextRef.current?.focus();
   }, [claim]);
 
-  if (practice.status === "loading") return <LoadingBody />;
-
-  if (!card)
-    return (
-      <RoundComplete
-        description="You recalled every idea. Your record carries over to the next round."
-        labels={labels}
-        language="en"
-        log={{
-          entries: practice.log,
-          describe: (id) => {
-            const logged = cards.find((entry) => entry.id === id);
-
-            return logged && { prompt: logged.prompt, expected: logged.answer };
-          },
-        }}
-        record={totalCounts(ids, practice.countsById)}
-        review={mostMissed(cards, practice.countsById).map(
-          ({ item, misses }) => ({
-            id: item.id,
-            answer: item.answer,
-            prompt: item.prompt,
-            misses,
-          }),
-        )}
-        title={`All ${cards.length} ideas recalled`}
-        onRestart={() => {
-          practice.restart();
-        }}
-      />
-    );
+  if (!card) return <Finished />;
 
   const next = (outcome: PracticeOutcome) => {
-    practice.record(card.id, outcome, note.trim() || undefined);
+    add({
+      result: resultOf[outcome],
+      data: {
+        case: "recalled",
+        value: { itemId: card.id, text: note.trim() },
+      },
+    });
     setNote("");
     setClaim(undefined);
   };
@@ -97,16 +63,11 @@ export default function ConceptCardsExercise({
     <Layout.Body className="flex-col">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-2 pb-10 sm:px-8 md:pt-6">
         <PracticeProgress
-          done={cards.length - new Set(upcoming).size}
+          done={cards.length - left.length}
           labels={labels}
           total={cards.length}
-          totals={round.totals}
+          totals={countResults(logs)}
         />
-        {practice.status === "error" && (
-          <p className="rounded-xl bg-default px-4 py-3 text-sm" role="alert">
-            {labels.loadError}
-          </p>
-        )}
         {intro && <p className="px-1 text-sm text-muted">{intro}</p>}
 
         <FlipCard

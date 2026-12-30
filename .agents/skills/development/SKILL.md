@@ -51,6 +51,7 @@ src/gen/                   generated from proto/; committed, never edited
 src/data/course.ts         the course tree, and which exercise the home page shows
 src/content/               reading, decrypting and storing exercise files
 src/exercises/             one view for each type, and the logic they share
+src/python/                runs and tests the programs of coding exercises
 src/components/            shared components; practice/ has those for practice views
 src/providers/ hooks/ utils/
 content/                   the exercises and the course files (*.md), ignored by git
@@ -74,7 +75,7 @@ How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>
 
 - **Everything stays in `v1`.** Change messages in place, and convert their content files in the same change.
 - **Saved progress is the exception:** never change what a saved field means, its name or its number. Add a field instead.
-- Types are grouped by topic: `study`, `typing`, `choice` and `self_check`, with shared progress messages in `progress`.
+- Types are grouped by topic: `study`, `typing`, `coding`, `choice` and `self_check`, with shared progress messages in `progress`.
 - [Buf](https://buf.build/docs) checks the files and generates `src/gen/`.
 
 ## Encryption

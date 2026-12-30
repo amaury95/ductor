@@ -1,44 +1,29 @@
-import type { PracticeLabels } from "./labels";
-import type { DescribeItem } from "@/exercises/log";
-import type { LogEntry } from "@/gen/exercises/progress/v1/progress_pb";
-import type { PracticeCounts } from "@/exercises/practice";
-
 import { Check, Copy, Xmark } from "@gravity-ui/icons";
-import { useStoredValue } from "@amauryuh/data";
+import { useStorage } from "@amauryuh/data";
 import { Button } from "@heroui/react";
 import { useEffect, useRef, useState } from "react";
 
-import { en } from "./labels";
-
-import { findExercise } from "@/data/course";
-import { formatLog } from "@/exercises/log";
-import { useTaskRoute } from "@/providers/TaskRouteProvider";
-
-export type ExerciseLog = {
-  entries: LogEntry[];
-  describe?: DescribeItem;
-  context?: string;
-};
+import { en as labels } from "./labels";
 
 /** How long the button shows the result before it goes back to its label. */
 const RESULT_MS = 2000;
 
-/** Copies the exercise's log as text, to paste to a tutor. */
-export default function CopyLog({
-  labels = en,
-  variant = "secondary",
-  record,
-  entries,
-  describe,
-  context,
-}: ExerciseLog & {
-  labels?: PracticeLabels;
-  variant?: "secondary" | "ghost";
-  record?: PracticeCounts;
-}) {
-  const route = useTaskRoute();
-  // The exercise's ID stands in for its title if it's no longer in the course
-  const { storeKey } = useStoredValue();
+/** Logs a tutor doesn't need: right answers, which they can tell from what is missing, and drafts. */
+const ignored = ["RESULT_SUCCESS", "RESULT_DRAFT"];
+
+/** What is stored about the exercise, without the ignored logs. */
+const forTutor = (progress: unknown) =>
+  JSON.stringify(progress, (key, value) =>
+    key === "logs"
+      ? (value as { result?: string }[]).filter(
+          ({ result }) => !result || !ignored.includes(result),
+        )
+      : value,
+  );
+
+/** Copies the log of every attempt, to paste to a tutor. */
+export default function CopyLog() {
+  const { value } = useStorage<unknown>();
   const [result, setResult] = useState<"copied" | "failed">();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -51,21 +36,8 @@ export default function CopyLog({
   };
 
   const copy = async () => {
-    const found = findExercise(route);
-
     try {
-      await navigator.clipboard.writeText(
-        formatLog({
-          title: found?.exercise.title ?? storeKey,
-          course:
-            found &&
-            `${found.level.code ?? found.level.id.toUpperCase()} ${found.level.title}, ${found.topic.title}`,
-          context,
-          entries,
-          describe,
-          record,
-        }),
-      );
+      await navigator.clipboard.writeText(forTutor(value));
       show("copied");
     } catch {
       // The browser refused, or there's no clipboard outside HTTPS
@@ -74,7 +46,7 @@ export default function CopyLog({
   };
 
   return (
-    <Button variant={variant} onPress={() => void copy()}>
+    <Button variant="secondary" onPress={() => void copy()}>
       {result === "copied" ? <Check /> : result ? <Xmark /> : <Copy />}
       <span aria-live="polite">
         {result === "copied"

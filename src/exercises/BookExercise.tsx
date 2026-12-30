@@ -2,9 +2,7 @@ import type { File } from "@amauryuh/data";
 import type { ExerciseProps } from "@/content/types";
 import type { Book } from "@/gen/exercises/study/v1/book_pb";
 import type { FoliateLocation, FoliateTocItem, View } from "foliate-js/view.js";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import type { BookProgress } from "@/gen/exercises/study/v1/book_progress_pb";
-import type { LogEntry } from "@/gen/exercises/progress/v1/progress_pb";
+import type { BookPlace } from "@/gen/exercises/study/v1/logs_pb";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -23,17 +21,14 @@ import {
   Select,
   Slider,
 } from "@heroui/react";
-import { timestampDate, timestampNow } from "@bufbuild/protobuf/wkt";
 import { useDownload } from "@amauryuh/data";
 import { Layout } from "@amauryuh/ui";
 
-import { appendLog, logEntry } from "./log";
+import { latest } from "./progress";
 import { useProgress } from "./useProgress";
 
-import { BookProgressSchema } from "@/gen/exercises/study/v1/book_progress_pb";
-import { LogOutcome } from "@/gen/exercises/progress/v1/progress_pb";
 import LoadingBody from "@/components/LoadingBody";
-import CopyLog from "@/components/practice/CopyLog";
+import SeeResults from "@/components/practice/SeeResults";
 import { practiceCard } from "@/components/practice/practiceCard";
 import { mediaUrl } from "@/content/storage";
 
@@ -60,27 +55,6 @@ export function flattenToc(
       : []),
     ...flattenToc(item.subitems, depth + 1),
   ]);
-}
-
-/** The place as the log and the tutor read it. */
-export function describePlace(page: number, pages: number, chapter?: string) {
-  return `page ${page} of ${pages}${chapter ? ` · ${chapter}` : ""}`;
-}
-
-const day = (at?: Timestamp) => at && timestampDate(at).toDateString();
-
-/**
- * The log with the new place. A day's reading is one entry, which each page turn moves on,
- * so the log shows how far the learner got per day and not every page.
- */
-export function logPlace(saved: LogEntry[], entry: LogEntry) {
-  const log = [...saved];
-  const last = log[log.length - 1];
-
-  if (last?.outcome === LogOutcome.REACHED && day(last.at) === day(entry.at))
-    log.pop();
-
-  return appendLog(log, entry);
 }
 
 /** Before the file is on the device: downloading it opens the reader. */
@@ -258,15 +232,13 @@ function Reader({
   blob,
   language,
   saved,
-  log,
   onPlace,
   onRemove,
   onFail,
 }: {
   blob: Blob;
   language: string;
-  saved: BookProgress;
-  log: LogEntry[];
+  saved?: BookPlace;
   onPlace: (place: {
     cfi: string;
     page: number;
@@ -325,7 +297,7 @@ function Reader({
 
         setPlace(location);
         // Opening the book isn't reading it: only a place reached afterwards is saved
-        if (!placed || !location.cfi || location.cfi === saved.cfi) return;
+        if (!placed || !location.cfi || location.cfi === saved?.cfi) return;
         latest.current.onPlace({
           cfi: location.cfi,
           ...pageOf(location),
@@ -360,11 +332,7 @@ function Reader({
 
       const { saved } = latest.current;
 
-      if (saved.cfi) await view.init({ lastLocation: saved.cfi });
-      // A place saved without a CFI: open the page it names
-      else if (saved.page && saved.pages && saved.page > 1)
-        await view.goToFraction((saved.page - 1) / saved.pages);
-      else await view.init({});
+      await view.init(saved ? { lastLocation: saved.cfi } : {});
       placed = true;
     })().catch(() => !left && latest.current.onFail());
 
@@ -401,7 +369,7 @@ function Reader({
               />
             )}
             <span className="ml-auto" />
-            <CopyLog entries={log} variant="ghost" />
+            <SeeResults variant="ghost" />
             <DeleteBook onRemove={onRemove} />
           </div>
 
@@ -470,7 +438,12 @@ function Reader({
 
 /** Download a book (EPUB), then read it page by page. The place is saved on every turn. */
 export default function BookExercise({ content }: ExerciseProps<Book>) {
-  const progress = useProgress(BookProgressSchema);
+  const { attempts, add } = useProgress();
+  // Opening the book again goes on where the learner stopped, also in an earlier attempt
+  const place = latest(
+    attempts.flatMap((attempt) => attempt.logs),
+    "bookPlace",
+  );
   const file = useDownload<File>(mediaUrl(content.book));
   // The store keeps a removed file in memory, so its data doesn't go away by itself
   const [removed, setRemoved] = useState(false);
@@ -483,7 +456,7 @@ export default function BookExercise({ content }: ExerciseProps<Book>) {
     file.remove();
   };
 
-  if (progress.status === "loading" || !file.checked) return <LoadingBody />;
+  if (!file.checked) return <LoadingBody />;
 
   if (blob && !failed)
     return (
@@ -491,27 +464,9 @@ export default function BookExercise({ content }: ExerciseProps<Book>) {
         blob={blob}
 
         language={content.language}
-        log={progress.value.log}
-        saved={progress.value}
+        saved={place}
         onFail={() => setFailed(true)}
-        onPlace={({ cfi, page, pages, chapter }) =>
-          progress.update((current) => {
-            // A day's log line moves only when the page does, not on every screen
-            if (current.page !== page || current.pages !== pages)
-              current.log = logPlace(
-                current.log,
-                logEntry(
-                  LogOutcome.REACHED,
-                  describePlace(page, pages, chapter),
-                ),
-              );
-            current.cfi = cfi;
-            current.page = page;
-            current.pages = pages;
-            current.chapter = chapter;
-            current.readAt = timestampNow();
-          })
-        }
+        onPlace={(value) => add({ data: { case: "bookPlace", value } })}
         onRemove={remove}
       />
     );
@@ -519,11 +474,6 @@ export default function BookExercise({ content }: ExerciseProps<Book>) {
   return (
     <Layout.Body className="flex-col">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-2 pb-10 sm:px-8 md:pt-6">
-        {progress.status === "error" && (
-          <p className="rounded-xl bg-default px-4 py-3 text-sm" role="alert">
-            Progress could not be loaded, so your page may not be saved.
-          </p>
-        )}
         {content.intro && (
           <p className="px-1 text-sm text-muted">{content.intro}</p>
         )}
@@ -546,15 +496,10 @@ export default function BookExercise({ content }: ExerciseProps<Book>) {
             }}
           />
         )}
-        {typeof progress.value.page === "number" && (
+        {place && (
           <p className="px-1 text-sm text-muted">
-            You stopped at{" "}
-            {describePlace(
-              progress.value.page,
-              progress.value.pages ?? progress.value.page,
-              progress.value.chapter,
-            )}
-            .
+            You stopped at page {place.page} of {place.pages}
+            {place.chapter && ` · ${place.chapter}`}.
           </p>
         )}
       </div>

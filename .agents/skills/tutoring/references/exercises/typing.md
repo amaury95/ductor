@@ -33,7 +33,7 @@ JSON
 | `instructions` | Optional. Shown above every item |
 | `items` | Asked in this order, so contrasts can sit side by side |
 | `id` | Optional: made from the first answer. Permanent |
-| `prompt` | A word, a sentence or a situation. The log shows it, so it must make sense without the hint |
+| `prompt` | A word, a sentence or a situation. It must make sense without the hint |
 | `answers` | Every accepted answer, the main one first. Nouns include their article |
 | `hint` | Optional, shown before answering: word type, function or register. Never the answer |
 | `note` | Optional, shown after an attempt, in the answers' language: an example, a pattern or a worked solution |

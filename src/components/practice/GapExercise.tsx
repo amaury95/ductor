@@ -2,20 +2,14 @@ import type { ReactNode } from "react";
 import type { useGapAnswers } from "@/hooks/useGapAnswers";
 import type { Gap } from "@/exercises/gaps";
 
-import { ArrowRotateLeft } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import CopyLog from "./CopyLog";
 import GappedText from "./GappedText";
 import { en as labels } from "./labels";
-import NextButton from "./NextButton";
 import { practiceCard } from "./practiceCard";
 import PracticeProgress from "./PracticeProgress";
-
-import LoadingBody from "@/components/LoadingBody";
-import { gapsForLog } from "@/exercises/gaps";
-import { totalCounts } from "@/exercises/practice";
+import SeeResults from "./SeeResults";
 
 /**
  * The frame of an exercise with gaps: the text, a card about the active gap, and the reveal once
@@ -37,18 +31,12 @@ export default function GapExercise({
   children: ReactNode;
 }) {
   const { gaps, instructions, language, text } = content;
-  const { activeId, answers, countsById, log, revealed } = practice;
-
-  if (practice.status === "loading") return <LoadingBody />;
+  const { activeId, answers, revealed, totals } = practice;
 
   const index = gaps.findIndex((gap) => gap.id === activeId);
   const active = gaps[index];
   const filled = gaps.filter((gap) => answers[gap.id]).length;
   const right = gaps.filter((gap) => answers[gap.id] === gap.answer).length;
-  const totals = totalCounts(
-    gaps.map((gap) => gap.id),
-    countsById,
-  );
 
   return (
     <Layout.Body className="flex-col">
@@ -59,11 +47,6 @@ export default function GapExercise({
           total={gaps.length}
           totals={totals}
         />
-        {practice.status === "error" && (
-          <p className="rounded-xl bg-default px-4 py-3 text-sm" role="alert">
-            {labels.loadError}
-          </p>
-        )}
         {instructions && (
           <p className="px-1 text-sm text-muted">{instructions}</p>
         )}
@@ -114,19 +97,7 @@ export default function GapExercise({
                 <p className="text-xs text-muted">
                   Tap a gap to see why its answer fits.
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  <CopyLog
-                    entries={log}
-                    labels={labels}
-                    record={totals}
-                    {...gapsForLog(text, gaps)}
-                  />
-                  <Button variant="secondary" onPress={practice.restart}>
-                    <ArrowRotateLeft />
-                    {labels.practiseAgain}
-                  </Button>
-                  <NextButton />
-                </div>
+                <SeeResults />
               </>
             ) : (
               <>

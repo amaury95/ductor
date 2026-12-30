@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /** "system" follows the device; the choice is saved per device. index.html applies it before first paint. */
 export type Theme = "system" | "light" | "dark";
@@ -49,3 +49,17 @@ export function useTheme() {
 
   return [theme, choose] as const;
 }
+
+function watchDark(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+
+  observer.observe(document.documentElement, { attributeFilter: ["class"] });
+
+  return () => observer.disconnect();
+}
+
+/** Whether the app is dark now, for libraries that need to be told. */
+export const useDark = () =>
+  useSyncExternalStore(watchDark, () =>
+    document.documentElement.classList.contains("dark"),
+  );

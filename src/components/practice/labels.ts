@@ -1,4 +1,5 @@
-import type { PracticeCounts, PracticeOutcome } from "@/exercises/practice";
+import type { PracticeOutcome } from "@/exercises/practice";
+import type { Counts } from "@/exercises/progress";
 
 /** Interface text of the shared practice components, in the language a view is shown in. */
 export type PracticeLabels = {
@@ -7,10 +8,10 @@ export type PracticeLabels = {
   /** Accessible text of the progress bar. */
   done: (done: number, total: number) => string;
   totals: string;
-  tally: Record<keyof PracticeCounts, string>;
+  tally: Record<keyof Counts, string>;
   /** Where the item goes next: -1 once it's cleared for this round. */
   comesBack: (inPrompts: number, isLast: boolean) => string;
-  history: (counts: PracticeCounts) => string;
+  history: (counts: Counts) => string;
   continue: string;
   seeResults: string;
   pass: string;
@@ -18,20 +19,10 @@ export type PracticeLabels = {
   solution: string;
   letters: string;
   typeLetter: (letter: string) => string;
-  roundComplete: string;
-  record: {
-    correct: string;
-    mistakes: string;
-    passes: string;
-    accuracy: string;
-  };
-  review: string;
   misses: (count: number) => string;
-  practiseAgain: string;
   copyLog: string;
   logCopied: string;
   copyFailed: string;
-  loadError: string;
 };
 
 const count = (n: number, one: string, many: string) =>
@@ -64,19 +55,8 @@ export const en: PracticeLabels = {
   solution: "Answer",
   letters: "Special letters",
   typeLetter: (letter) => `Type ${letter}`,
-  roundComplete: "Round complete",
-  record: {
-    correct: "Correct",
-    mistakes: "Mistakes",
-    passes: "Passes",
-    accuracy: "Accuracy",
-  },
-  review: "Worth another look",
   misses: (n) => count(n, "miss", "misses"),
-  practiseAgain: "Practise again",
   copyLog: "Copy log",
   logCopied: "Copied",
   copyFailed: "Couldn’t copy",
-  loadError:
-    "Progress could not be loaded. You can still practise, but this attempt may not be saved.",
 };

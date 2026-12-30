@@ -5,7 +5,6 @@ import clsx from "clsx";
 
 import GapExercise from "@/components/practice/GapExercise";
 import OptionButton from "@/components/practice/OptionButton";
-import { GapChoiceProgressSchema } from "@/gen/exercises/choice/v1/gap_choice_progress_pb";
 import { useGapAnswers } from "@/hooks/useGapAnswers";
 import { useNumberKeys } from "@/hooks/useNumberKeys";
 import { useSeed } from "@/providers/SeedProvider";
@@ -16,7 +15,7 @@ export default function GapChoiceExercise({
   content,
 }: ExerciseProps<GapChoice>) {
   const { gaps, language } = content;
-  const practice = useGapAnswers(GapChoiceProgressSchema, gaps);
+  const practice = useGapAnswers(gaps);
   const { activeId, answers, revealed } = practice;
   const seed = useSeed();
   const options = sortBySeed(

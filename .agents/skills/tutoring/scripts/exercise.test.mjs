@@ -239,3 +239,38 @@ test("an existing route or key isn't used twice, and --replace keeps the key", (
   assert.equal(key, route.replaceAll("/", "."));
   assert.deepEqual(saved.items[0].answers, ["-1", "−1"]);
 });
+
+test("a coding problem's tests are checked with its solution, which isn't stored", () => {
+  const root = project();
+  const add = (name, data) =>
+    run(
+      root,
+      `node .agents/skills/tutoring/scripts/add-coding.mjs es/beginner/food/${name} --title "T" <<'JSON'\n${JSON.stringify(
+        {
+          problem: "Double it.",
+          solution: "print(int(input()) * 2)",
+          tests: [
+            { id: "one", input: "1" },
+            { id: "two", input: "2", output: "4" },
+          ],
+          ...data,
+        },
+      )}\nJSON`,
+    );
+
+  assert.equal(add("good").status, 0);
+  const { coding } = JSON.parse(
+    readFileSync(join(root, "content/es/beginner/food/good.json"), "utf8"),
+  );
+
+  assert.equal(coding.tests[0].output, "2\n");
+  assert.ok(!("solution" in coding));
+  for (const [data, message] of [
+    [{ solution: "print(3)" }, /the test expects/],
+    [{ solution: "print(1 / 0)" }, /ZeroDivisionError/],
+    [{ solution: undefined }, /your own solution/],
+    [{ timeLimitMs: 1 }, /too close to the limit/],
+    [{ tests: [{ id: "one", input: "1" }] }, /two or more tests/],
+  ])
+    assert.match(add("bad", data).stderr, message);
+});

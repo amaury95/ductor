@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package exercises.choice.v1;
+
+// The learner chose an option, in a question or for a gap. Choices for gaps are
+// a DRAFT until the answers are revealed, which logs each gap again with its result.
+message Chosen {
+  // The question's or the gap's ID.
+  string item_id = 1;
+  // Empty after "I don't know", and for a gap left empty.
+  string option = 2;
+}

@@ -29,8 +29,10 @@ flowchart LR
 1. **Open it and enter the password.** You do this once on each device.
 2. **Start with the exercise on the home page.** It's the one your agent chose for you. Everything else is in the sidebar, by course, level and topic.
 3. **Finish the exercise.** Typing exercises and cards bring back what you missed until you get it right.
-4. **Press Copy log** at the end and paste the text to your agent. Send it unchanged: the agent needs the exact answers.
+4. **Press Copy log** in the summary at the end and paste the text to your agent. Send it unchanged: the agent needs the exact answers.
 5. **Reload the app** when the agent sends you the link to your next exercise.
+
+**Coding exercises need a computer.** You write Python in the app, run it on your own input or the tests, and press **Submit** to save the result for your agent. A phone shows only the problem.
 
 **Install it on your phone** to open it like any other app:
 

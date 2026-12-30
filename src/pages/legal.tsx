@@ -31,7 +31,7 @@ The app has no accounts. It keeps your progress and downloads only on your devic
 
 ## Exercise logs
 
-At the end of an exercise you can copy a text log of your answers to your device's clipboard, for example to send to a tutor. Nothing is sent anywhere by the app. Who you share it with is up to you.
+At the end of an exercise you can copy what is saved about it, including your answers, to your device's clipboard, for example to send to a tutor. Nothing is sent anywhere by the app. Who you share it with is up to you.
 
 ## Services the app relies on
 

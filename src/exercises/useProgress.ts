@@ -1,36 +1,46 @@
-import type { DescMessage, MessageShape } from "@bufbuild/protobuf";
+import type { JsonValue } from "@bufbuild/protobuf";
+import type { Attempt } from "@/gen/exercises/progress/v1/progress_pb";
 
-import { toJson } from "@bufbuild/protobuf";
-import { useStoredValue } from "@amauryuh/data";
+import { fromJson, toJson } from "@bufbuild/protobuf";
+import { useStorage } from "@amauryuh/data";
 import { useMemo } from "react";
 
-import { readProgress } from "./savedProgress";
+import { addLogs, isFinished, newAttempt, type NewLog } from "./progress";
 
-/**
- * The learner's progress on the assignment being shown, as its Protobuf message. `Assignment`
- * provides where it's saved, so a view names only the message.
- */
-export function useProgress<Desc extends DescMessage>(schema: Desc) {
-  const stored = useStoredValue<unknown>();
-  const value = useMemo(
-    () => readProgress(schema, stored.value),
-    [schema, stored.value],
-  );
+import { ProgressSchema } from "@/gen/exercises/progress/v1/progress_pb";
+
+const read = (saved: JsonValue) =>
+  fromJson(ProgressSchema, saved, { ignoreUnknownFields: true });
+
+/** The learner's progress on the open exercise, whatever its type, and the means to add to it. */
+export function useProgress() {
+  const { value, set } = useStorage<JsonValue>();
+  const { attempts } = useMemo(() => read(value), [value]);
+  const attempt = attempts[attempts.length - 1];
+
+  const change = (edit: (attempts: Attempt[]) => void) =>
+    set((current) => {
+      const progress = read(current);
+
+      edit(progress.attempts);
+
+      return toJson(ProgressSchema, progress);
+    });
+  const add = (...logs: NewLog[]) =>
+    change((all) => addLogs(all[all.length - 1], logs));
 
   return {
-    status: stored.status,
-    /** The assignment's ID. */
-    storeKey: stored.storeKey,
-    /** Empty while nothing is saved. */
-    value,
-    /** Changes the latest progress, a fresh copy that `change` may edit, and saves it. */
-    update: (change: (progress: MessageShape<Desc>) => void) =>
-      stored.set((current: unknown) => {
-        const progress = readProgress(schema, current);
-
-        change(progress);
-
-        return toJson(schema, progress);
-      }),
+    /** Every attempt, oldest first. */
+    attempts,
+    /** What the learner did in the last attempt, which says what the view shows. */
+    logs: attempt.logs,
+    /** Whether the last attempt is over, so the summary shows. */
+    finished: isFinished(attempt),
+    /** Adds to the last attempt. */
+    add,
+    /** Ends the last attempt, which opens the summary. */
+    finish: () => add({ data: { case: "finished", value: {} } }),
+    /** Starts a new attempt, which opens the exercise again. */
+    retry: () => change((all) => all.push(newAttempt())),
   };
 }

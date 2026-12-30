@@ -4,7 +4,6 @@ import type { GapBank } from "@/gen/exercises/choice/v1/gap_bank_pb";
 import { Button } from "@heroui/react";
 
 import GapExercise from "@/components/practice/GapExercise";
-import { GapBankProgressSchema } from "@/gen/exercises/choice/v1/gap_bank_progress_pb";
 import { useGapAnswers } from "@/hooks/useGapAnswers";
 import { useSeed } from "@/providers/SeedProvider";
 import { sortBySeed } from "@/utils/sortBySeed";
@@ -12,7 +11,7 @@ import { sortBySeed } from "@/utils/sortBySeed";
 /** Complete a text from one bank of options that all gaps share. A used one goes back when it's tapped again. */
 export default function GapBankExercise({ content }: ExerciseProps<GapBank>) {
   const { gaps, language } = content;
-  const practice = useGapAnswers(GapBankProgressSchema, gaps);
+  const practice = useGapAnswers(gaps);
   const { activeId, answers } = practice;
   const options = sortBySeed(content.options, useSeed(), (option) => option);
 

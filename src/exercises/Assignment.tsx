@@ -1,7 +1,10 @@
 import type { Assignment as AssignmentModel } from "@/gen/assignment/v1/assignment_pb";
 
-import { Data } from "@amauryuh/data";
+import { toJson } from "@bufbuild/protobuf";
+import { StorageProvider } from "@amauryuh/data";
+import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
+import { lazy, Suspense } from "react";
 
 import AudioExercise from "./AudioExercise";
 import BookExercise from "./BookExercise";
@@ -12,43 +15,76 @@ import LettersExercise from "./LettersExercise";
 import MultipleChoiceExercise from "./MultipleChoiceExercise";
 import TypingExercise from "./TypingExercise";
 import GapBankExercise from "./GapBankExercise";
+import { newProgress } from "./progress";
+import { useProgress } from "./useProgress";
 
+import LoadingBody from "@/components/LoadingBody";
+import Summary from "@/components/Summary";
+import { ProgressSchema } from "@/gen/exercises/progress/v1/progress_pb";
 import { NextLinkProvider } from "@/providers/NextLinkProvider";
 import { SeedProvider } from "@/providers/SeedProvider";
 
+// Loaded when it's opened: the code editor is large
+const CodingExercise = lazy(() => import("./CodingExercise"));
+
 /**
- * Shows an assignment in the view for its type, and gives the view the place where the learner's
- * progress on it is saved, a random seed (`useSeed`) and the link to the next exercise (`useNextLink`).
+ * Shows an assignment in the view for its type, or its summary once the last attempt is finished.
+ * Both get the learner's progress on it (`useProgress`), a random seed (`useSeed`) and the link to
+ * the next exercise (`useNextLink`).
  */
 export default function Assignment({
   uuid,
   assignment,
   next,
 }: {
-  /** The assignment's permanent ID; the learner's progress is saved under it. */
+  /** The assignment's permanent ID; the learner's progress is saved under it, and `v1`. */
   uuid: string;
   assignment: AssignmentModel;
   /** The link to the next exercise, or null if there is none. */
   next: string | null;
 }) {
   return (
-    <Data.Store storeKey={uuid}>
+    <StorageProvider
+      fallback={<LoadingBody />}
+      initial={toJson(ProgressSchema, newProgress(uuid))}
+      uuid={`${uuid}.v1`}
+      onError={(_, retry) => (
+        <Layout.Body className="flex-col">
+          <div className="m-auto flex max-w-sm flex-col items-center gap-4 px-4 text-center">
+            <p className="text-muted" role="alert">
+              Your progress couldn’t be loaded.
+            </p>
+            <Button onPress={retry}>Try again</Button>
+          </div>
+        </Layout.Body>
+      )}
+    >
       <SeedProvider>
         <NextLinkProvider next={next}>
           <AssignmentView content={assignment.content} />
         </NextLinkProvider>
       </SeedProvider>
-    </Data.Store>
+    </StorageProvider>
   );
 }
 
 /** Each view renders its own Layout.Body (and Footer if needed). */
 function AssignmentView({ content }: Pick<AssignmentModel, "content">) {
+  const { finished } = useProgress();
+
+  if (finished) return <Summary />;
+
   switch (content.case) {
     case "audio":
       return <AudioExercise content={content.value} />;
     case "book":
       return <BookExercise content={content.value} />;
+    case "coding":
+      return (
+        <Suspense fallback={<LoadingBody />}>
+          <CodingExercise content={content.value} />
+        </Suspense>
+      );
     case "conceptCards":
       return <ConceptCardsExercise content={content.value} />;
     case "explanation":

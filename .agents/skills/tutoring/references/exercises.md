@@ -10,6 +10,7 @@ Each type has a script. It checks the exercise, writes `content/<route>.json` an
 | Judge a situation, claim or meaning | [multiple choice](exercises/multiple-choice.md) | `add-multiple-choice.mjs` |
 | Choose the form that fits a text, with options for each gap | [gap choice](exercises/gap-choice.md) | `add-gap-choice.mjs` |
 | Place words from one shared list in a text | [gap bank](exercises/gap-bank.md) | `add-gap-bank.mjs` |
+| Solve a problem with a Python program | [coding](exercises/coding.md) | `add-coding.mjs` |
 | Recall an idea and grade yourself | [concept cards](exercises/concept-cards.md) | `add-concept-cards.mjs` |
 | Read a lesson | [explanation](exercises/explanation.md) | `add-explanation.mjs` |
 | Learn an alphabet | [letters](exercises/letters.md) | `add-letters.mjs` |

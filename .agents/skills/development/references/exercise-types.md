@@ -6,15 +6,16 @@ A type is a message in the schema and a React view that receives it. Its fields,
 
 Keep these behaviours when you change a view:
 
-- **All:** every exercise keeps an activity log, with **Copy log** at the end. All except the book also offer **Next exercise** there (`NextButton`). Random order comes from `useSeed()`, so it holds while the exercise is open.
+- **All:** what the learner sees follows from the logs of their last attempt (see [saved-progress.md](saved-progress.md)). A finished attempt shows the same page for every type, [Summary](../../../../src/components/Summary.tsx), in place of the exercise. Only that page has **Copy log**, **Try again** and **Next exercise**. It takes no props and knows only what the last attempt's logs say. A view opens it with `<SeeResults />`, `<Finished />` or `finish()`. Random order comes from `useSeed()`, so it holds while the exercise is open.
 - **Typing:** answers must match exactly, except for whitespace and Unicode form. A wrong answer is compared word by word with the first accepted one. German near misses are named (capitals, article, umlauts, ß), and a noun on its own shows its article in its gender colour. `language` chooses the special-letter buttons.
 - **Multiple choice:** the answer shows right after each choice. Keys 1–9 pick an option.
 - **Gap choice and gap bank:** nothing shows whether an answer is right until every gap is filled and the learner presses **Reveal answers**. What was filled in is saved. An unknown marker stays visible as text.
 - **Concept cards:** the learner says **OK** or **I don’t know** before the card turns over. After **OK** the back offers **Next** and **Missed**, and after **I don’t know** only **Next**, which counts as a pass. Nothing is saved until then.
-- **Audio:** saves the place every 5 seconds and on pause, and continues from there.
+- **Coding:** Python runs in the browser with [Pyodide](https://pyodide.org), in a worker that loads only when a coding exercise is open ([src/python/](../../../../src/python/)). A program that passes the time limit is stopped by ending the worker, which then loads again. **Run** uses the learner's input and **Run tests** the exercise's tests, and neither is saved. **Submit** runs the tests, each once more to measure memory, and logs the code with every test's verdict, time and memory. This ends the attempt, so the summary opens. **Try again** keeps the code until the problem is solved, and then clears it. The editor refuses pasted text and suggests nothing. Phones show only the problem and don't load Python.
+- **Audio:** saves the place every 5 seconds and on pause, and continues from there. The end of the recording ends the attempt.
 - **Book:** [foliate-js](https://github.com/johnfactotum/foliate-js) shows the EPUB. Its API isn't stable and it has no types, so the version is pinned and [foliate.d.ts](../../../../src/exercises/foliate.d.ts) declares what we use: check the reader after an upgrade. The place is saved as an EPUB CFI, and as a page of 1,500 bytes, which is the same on every device.
 
-**Practise again** starts the items again and keeps every counter.
+**Try again** starts a new attempt, and the earlier ones stay. A book goes on where the learner stopped, and an unsolved program with its code. Everything else starts over.
 
 ## Add a type
 
@@ -80,8 +81,8 @@ Deploy the view before any content that uses it: older versions show "This app c
 
 Before you write something, look at what views already share:
 
-- [practice.ts](../../../../src/exercises/practice.ts): the queue and retry rules, answer matching, the word diff and `usePracticeProgress`
-- [components/practice/](../../../../src/components/practice/): the card that turns over, progress, headings, answer comparison, letter keys, footer, round end, gaps, **Copy log** and **Next exercise**
+- [practice.ts](../../../../src/exercises/practice.ts): the queue and retry rules, answer matching, and the word diff
+- [components/practice/](../../../../src/components/practice/): the card that turns over, progress, headings, answer comparison, letter keys, footer, round end, gaps, and **See results**, which ends the attempt
 - [SeedProvider.tsx](../../../../src/providers/SeedProvider.tsx) and [sortBySeed.ts](../../../../src/utils/sortBySeed.ts): a random order that stays the same between renders
 - [LoadingBody.tsx](../../../../src/components/LoadingBody.tsx): the spinner while saved progress loads
 

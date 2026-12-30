@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package exercises.coding.v1;
+
+// Solve a programming problem in Python. A solution reads standard input and
+// prints its answer.
+message Coding {
+  // The problem in GitHub-flavored Markdown, with its input, output and examples.
+  string problem = 1;
+  // The code the editor starts with.
+  optional string starter = 2;
+  // What one test may take, in the learner's browser. 5 seconds if absent.
+  optional uint32 time_limit_ms = 3;
+  // In order of difficulty. The first one is also the input to try the code with.
+  repeated CodingTest tests = 4;
+}
+
+message CodingTest {
+  string id = 1;
+  string input = 2;
+  // Compared word by word, so spaces and line breaks don't matter.
+  string output = 3;
+}

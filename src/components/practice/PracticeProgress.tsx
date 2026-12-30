@@ -1,4 +1,4 @@
-import type { PracticeCounts } from "@/exercises/practice";
+import type { Counts } from "@/exercises/progress";
 import type { PracticeLabels } from "./labels";
 
 import clsx from "clsx";
@@ -10,7 +10,7 @@ const tallies = [
   { field: "passes", Icon: Eye, className: "text-accent" },
 ] as const;
 
-/** Slim bar of items cleared this round, with the practice totals beside it. */
+/** Slim bar of items cleared, with the results so far beside it. */
 export default function PracticeProgress({
   done,
   total,
@@ -19,7 +19,7 @@ export default function PracticeProgress({
 }: {
   done: number;
   total: number;
-  totals: PracticeCounts;
+  totals: Counts;
   labels: PracticeLabels;
 }) {
   return (

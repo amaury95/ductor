@@ -48,5 +48,5 @@ Use `--dir` or `PROGRESS_DIR` when the store isn't in `progress/` at the project
 ## When something's wrong
 
 - **"No exercise is called …":** it was renamed. Pass `--route <route>`.
-- **"Round n differs from the one already saved":** the log is incomplete, or the app's progress was reset. Only for a reset, follow the message and add `--history 2`.
+- **"Round n differs from the one already saved":** the log is incomplete, or the app's progress was reset. Only for a reset, follow the message and add `--history 2`. Logs in JSON don't need it: the tracker sees by itself that progress started over.
 - **"covers 6 of 12 items":** the round wasn't finished. The score is saved; the right answers come with the finished log.

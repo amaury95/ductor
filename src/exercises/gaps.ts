@@ -1,6 +1,9 @@
-import type { DescribeItem } from "./log";
+import type { Log } from "../gen/exercises/progress/v1/progress_pb.ts";
 
-/* What the gap exercises work out from their text. Only types are imported, so the tests can run this file in Node. */
+// Relative with its extension, so the tests can run this file directly in Node
+import { Result } from "../gen/exercises/progress/v1/progress_pb.ts";
+
+/* What the gap exercises work out from their text and the learner's logs. */
 
 /** What every kind of gap has. */
 export type Gap = { id: string; answer: string; prompt?: string };
@@ -38,26 +41,17 @@ export function nextEmptyGap(
   )?.id;
 }
 
-/** The text and its gaps for the log. A gap with a question is shown with its own sentence. */
-export const gapsForLog = (text: string, gaps: Gap[]) => ({
-  context: text.replace(marker, (gap, id) => {
-    const index = gaps.findIndex((g) => g.id === id);
+/** What the learner put in each gap, by gap ID, and whether the answers were revealed and graded. */
+export function gapAnswers(logs: Log[]) {
+  const answers: Record<string, string> = {};
 
-    return index < 0 ? gap : `[${index + 1}]`;
-  }),
-  describe: ((id) => {
-    const index = gaps.findIndex((gap) => gap.id === id);
+  for (const { data } of logs)
+    if (data.case === "chosen") answers[data.value.itemId] = data.value.option;
 
-    if (index < 0) return undefined;
-    const { answer, prompt } = gaps[index];
-    const sentence = text
-      .split("\n")
-      .find((line) => line.includes(`{{${id}}}`))
-      ?.replace(marker, "___");
-
-    return {
-      prompt: prompt ? `${prompt} ${sentence}` : `Gap ${index + 1}`,
-      expected: answer,
-    };
-  }) satisfies DescribeItem,
-});
+  return {
+    answers,
+    revealed: logs.some(
+      ({ result }) => result !== Result.UNSPECIFIED && result !== Result.DRAFT,
+    ),
+  };
+}

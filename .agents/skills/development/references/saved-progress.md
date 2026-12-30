@@ -1,52 +1,68 @@
 # Saved progress
 
-Progress lives only in the browser (IndexedDB) of the device it was made on, as the JSON of a message, under the exercise's `key`. Nothing merges it between devices. The learner gives a tutor their results by copying the log.
+Progress lives only in the browser (IndexedDB) of the device it was made on. Nothing merges it between devices. The learner gives a tutor their results by copying the log.
 
-## Save something
+## What is saved
 
-Each type's progress has its own message, in `<type>_progress.proto` beside its content. [progress.proto](../../../../proto/exercises/progress/v1/progress.proto) has the parts they share: the log, the counts and the practice round.
+Every type saves the same message, [Progress](../../../../proto/exercises/progress/v1/progress.proto), as its JSON:
 
-```proto
-// What is saved about a learner's work on `Words`.
-message WordsProgress {
-  // Words the learner marked as known.
-  repeated string known = 1;
-  repeated exercises.progress.v1.LogEntry log = 2;
+```json
+{
+  "id": "de.a1.food",
+  "attempts": [
+    {
+      "startedAt": "2026-05-01T10:00:00Z",
+      "logs": [
+        {
+          "timestamp": "2026-05-01T10:00:12Z",
+          "result": "RESULT_SUCCESS",
+          "typed": { "itemId": "milk", "text": "die Milch" }
+        },
+        { "timestamp": "2026-05-01T10:00:20Z", "finished": {} }
+      ]
+    }
+  ]
 }
 ```
 
+**The logs of the last attempt decide what the learner sees.** Half-way through, the view continues from them. Once the last log is `finished`, [Assignment.tsx](../../../../src/exercises/Assignment.tsx) shows [Summary](../../../../src/components/Summary.tsx) instead of the exercise. **Try again** adds an empty attempt. Counters, the order of the items and the current place are never saved, because they follow from the logs.
+
+`Assignment` stores it under the exercise's `key` with `.v1` at the end. Nothing is stored until the learner does something.
+
+## Use it in a view
+
 ```tsx
-const progress = useProgress(WordsProgressSchema);
+const { logs, add } = useProgress();
+const last = latest(logs, "letterViewed")?.letter;
 
-if (progress.status === "loading") return <LoadingBody />;
-
-const markKnown = (word: string) =>
-  progress.update((current) => {
-    current.known.push(word);
-  });
+const open = (letter: string) =>
+  add({ data: { case: "letterViewed", value: { letter } } });
 ```
 
-`useProgress(schema)` returns:
+[useProgress()](../../../../src/exercises/useProgress.ts) returns:
 
-- `status`: `"loading"` during the first read, then `"ready"`, or `"error"` if reading failed
-- `value`: the saved message, empty if nothing is saved yet. Don't change it directly
-- `update(change)`: gives `change` a fresh copy to edit, shows the result at once and saves in the background
-- `storeKey`: the exercise's `key`
+- `logs`: those of the last attempt. `attempts` has all of them
+- `add(...logs)`: adds to the last attempt, shows the result at once and saves in the background. An attempt that is finished stays as it is
+- `finish()`: ends the attempt, which opens the summary. `<SeeResults />` and `<Finished />` do this for you
+- `retry()` and `finished`: for the summary and `Assignment`
 
-Views that practise items in rounds use `usePracticeProgress(schema, ids, rules)` instead. Its message has `items`, `round` and `log`.
+The views render only once progress has been read, so they need no loading state for it.
 
-[savedProgress.ts](../../../../src/exercises/savedProgress.ts) also reads progress saved before the schema existed, and leaves out damaged parts instead of losing everything.
+[progress.ts](../../../../src/exercises/progress.ts) has what works on logs of any type, such as `latest` and `countResults`. What only one kind of exercise works out is in a file of its own: `itemsLeft` in [practice.ts](../../../../src/exercises/practice.ts), `gapAnswers` in [gaps.ts](../../../../src/exercises/gaps.ts) and `savedCode` in [coding.ts](../../../../src/exercises/coding.ts).
 
-## The activity log
+## Log something new
 
-[log.ts](../../../../src/exercises/log.ts) keeps the newest 500 entries of each exercise and turns them into text. Entries hold item IDs, not prompts: a view passes a `describe` function that looks up the text. `usePracticeProgress` logs attempts by itself. Any other view adds entries with `logEntry` and `appendLog`, and shows [CopyLog](../../../../src/components/practice/CopyLog.tsx) at its end.
+1. Add a message for it to `logs.proto` beside the type's content, and add it to the `data` oneof of `Log` with the next free number.
+2. Give it a `result` only if it's graded. `SUBMITTED` is for right work that the tutor should still read, such as a program: the copied log leaves out `SUCCESS`. `DRAFT` is for work in progress, which it leaves out too.
+3. If only the latest one matters, such as a place, add it to `replaced` in `progress.ts`.
+4. If it's about an item, add it to `itemOf` and `answerOf`, so the summary counts it.
+5. Teach the tutoring skill's `progress.mjs` to read it: `graded` or `done`.
 
-The tutoring skill's `progress.mjs` reads this text. If you change its format, change both, and keep reading older logs.
+[CopyLog](../../../../src/components/practice/CopyLog.tsx) copies this JSON without right answers and drafts, to save the tutor's tokens. So the tracker sees every other log you add.
 
 ## Rules
 
 - **Never change what a saved field means, its name or its number.** Learners' devices hold this data and nothing can restore it. Add a field instead.
-- **Save IDs, counts and timestamps,** not texts or files.
+- **Save IDs, results and timestamps,** not texts or files. What the learner wrote is the exception, such as an answer or a program.
 - **Identify items by something stable,** never by position, and cope with an ID that no longer exists.
-- **Restarting never resets the counters.**
-- **Wait until `status` isn't `"loading"`** before you show a starting point that depends on progress.
+- **Don't save what the logs already say.** Work it out from them.

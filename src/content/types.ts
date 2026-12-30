@@ -5,6 +5,6 @@ export type ExerciseFile = JsonObject & { key: string };
 
 /**
  * What every exercise view receives: `Content` is its generated Protobuf message. The learner's
- * progress comes from `useProgress`, saved where `Assignment` says.
+ * progress comes from `useProgress`.
  */
 export type ExerciseProps<Content> = { content: Content };

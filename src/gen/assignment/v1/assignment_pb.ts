@@ -10,6 +10,8 @@ import type { GapChoice } from "../../exercises/choice/v1/gap_choice_pb.ts";
 import { file_exercises_choice_v1_gap_choice } from "../../exercises/choice/v1/gap_choice_pb.ts";
 import type { MultipleChoice } from "../../exercises/choice/v1/multiple_choice_pb.ts";
 import { file_exercises_choice_v1_multiple_choice } from "../../exercises/choice/v1/multiple_choice_pb.ts";
+import type { Coding } from "../../exercises/coding/v1/coding_pb.ts";
+import { file_exercises_coding_v1_coding } from "../../exercises/coding/v1/coding_pb.ts";
 import type { ConceptCards } from "../../exercises/self_check/v1/concept_cards_pb.ts";
 import { file_exercises_self_check_v1_concept_cards } from "../../exercises/self_check/v1/concept_cards_pb.ts";
 import type { Audio } from "../../exercises/study/v1/audio_pb.ts";
@@ -28,7 +30,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file assignment/v1/assignment.proto.
  */
 export const file_assignment_v1_assignment: GenFile = /*@__PURE__*/
-  fileDesc("Ch5hc3NpZ25tZW50L3YxL2Fzc2lnbm1lbnQucHJvdG8SDWFzc2lnbm1lbnQudjEi+QMKCkFzc2lnbm1lbnQSCwoDa2V5GAEgASgJEjYKC2V4cGxhbmF0aW9uGAIgASgLMh8uZXhlcmNpc2VzLnN0dWR5LnYxLkV4cGxhbmF0aW9uSAASLgoHbGV0dGVycxgDIAEoCzIbLmV4ZXJjaXNlcy5zdHVkeS52MS5MZXR0ZXJzSAASKgoFYXVkaW8YBCABKAsyGS5leGVyY2lzZXMuc3R1ZHkudjEuQXVkaW9IABIoCgRib29rGAUgASgLMhguZXhlcmNpc2VzLnN0dWR5LnYxLkJvb2tIABItCgZ0eXBpbmcYBiABKAsyGy5leGVyY2lzZXMudHlwaW5nLnYxLlR5cGluZ0gAEj4KD211bHRpcGxlX2Nob2ljZRgHIAEoCzIjLmV4ZXJjaXNlcy5jaG9pY2UudjEuTXVsdGlwbGVDaG9pY2VIABI0CgpnYXBfY2hvaWNlGAggASgLMh4uZXhlcmNpc2VzLmNob2ljZS52MS5HYXBDaG9pY2VIABIwCghnYXBfYmFuaxgJIAEoCzIcLmV4ZXJjaXNlcy5jaG9pY2UudjEuR2FwQmFua0gAEj4KDWNvbmNlcHRfY2FyZHMYCiABKAsyJS5leGVyY2lzZXMuc2VsZl9jaGVjay52MS5Db25jZXB0Q2FyZHNIAEIJCgdjb250ZW50YgZwcm90bzM", [file_exercises_choice_v1_gap_bank, file_exercises_choice_v1_gap_choice, file_exercises_choice_v1_multiple_choice, file_exercises_self_check_v1_concept_cards, file_exercises_study_v1_audio, file_exercises_study_v1_book, file_exercises_study_v1_explanation, file_exercises_study_v1_letters, file_exercises_typing_v1_typing]);
+  fileDesc("Ch5hc3NpZ25tZW50L3YxL2Fzc2lnbm1lbnQucHJvdG8SDWFzc2lnbm1lbnQudjEiqAQKCkFzc2lnbm1lbnQSCwoDa2V5GAEgASgJEjYKC2V4cGxhbmF0aW9uGAIgASgLMh8uZXhlcmNpc2VzLnN0dWR5LnYxLkV4cGxhbmF0aW9uSAASLgoHbGV0dGVycxgDIAEoCzIbLmV4ZXJjaXNlcy5zdHVkeS52MS5MZXR0ZXJzSAASKgoFYXVkaW8YBCABKAsyGS5leGVyY2lzZXMuc3R1ZHkudjEuQXVkaW9IABIoCgRib29rGAUgASgLMhguZXhlcmNpc2VzLnN0dWR5LnYxLkJvb2tIABItCgZ0eXBpbmcYBiABKAsyGy5leGVyY2lzZXMudHlwaW5nLnYxLlR5cGluZ0gAEj4KD211bHRpcGxlX2Nob2ljZRgHIAEoCzIjLmV4ZXJjaXNlcy5jaG9pY2UudjEuTXVsdGlwbGVDaG9pY2VIABI0CgpnYXBfY2hvaWNlGAggASgLMh4uZXhlcmNpc2VzLmNob2ljZS52MS5HYXBDaG9pY2VIABIwCghnYXBfYmFuaxgJIAEoCzIcLmV4ZXJjaXNlcy5jaG9pY2UudjEuR2FwQmFua0gAEj4KDWNvbmNlcHRfY2FyZHMYCiABKAsyJS5leGVyY2lzZXMuc2VsZl9jaGVjay52MS5Db25jZXB0Q2FyZHNIABItCgZjb2RpbmcYCyABKAsyGy5leGVyY2lzZXMuY29kaW5nLnYxLkNvZGluZ0gAQgkKB2NvbnRlbnRiBnByb3RvMw", [file_exercises_choice_v1_gap_bank, file_exercises_choice_v1_gap_choice, file_exercises_choice_v1_multiple_choice, file_exercises_coding_v1_coding, file_exercises_self_check_v1_concept_cards, file_exercises_study_v1_audio, file_exercises_study_v1_book, file_exercises_study_v1_explanation, file_exercises_study_v1_letters, file_exercises_typing_v1_typing]);
 
 /**
  * One assignment: a stable key, and exactly one exercise.
@@ -110,6 +112,12 @@ export type Assignment = Message<"assignment.v1.Assignment"> & {
      */
     value: ConceptCards;
     case: "conceptCards";
+  } | {
+    /**
+     * @generated from field: exercises.coding.v1.Coding coding = 11;
+     */
+    value: Coding;
+    case: "coding";
   } | { case: undefined; value?: undefined };
 };
 

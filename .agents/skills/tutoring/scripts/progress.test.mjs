@@ -519,3 +519,248 @@ test("exercise files are read as the app's log shows them", () => {
   }
   assert.equal(skillOf("typing", "r", "a", "der Tisch"), "word:der Tisch");
 });
+
+const at = (time) => new Date(`2026-05-01T${time}`).toISOString();
+const typed = (time, result, itemId, text) => ({
+  timestamp: at(time),
+  result: `RESULT_${result}`,
+  typed: { itemId, ...(text && { text }) },
+});
+const finished = (time) => ({ timestamp: at(time), finished: {} });
+/** What the app copies after the same round as `round1`: no right answers. */
+const stored = {
+  id: "de.a1.food.words-1",
+  attempts: [
+    {
+      startedAt: at("10:00:00"),
+      logs: [
+        typed("10:01:05", "FAIL", "milk", "der Milch"),
+        typed("10:01:20", "FAIL", "milk", "der Milch"),
+        typed("10:02:00", "MISSED", "cheese"),
+        finished("10:03:10"),
+      ],
+    },
+  ],
+};
+const paste = (run, log) => run(["import"], JSON.stringify(log));
+
+test("stored progress gives the same attempts as the text of older versions", () => {
+  const text = project();
+  const json = project();
+
+  assert.ok(text.run(["import"], log({ rounds: [round1] })).ok);
+  const r = paste(json.run, stored);
+
+  assert.ok(r.ok, r.out);
+  const attempts = ({ events }) =>
+    events()
+      .filter((e) => e.type === "attempt")
+      .map(({ id, round, ...attempt }) => attempt);
+
+  assert.deepEqual(attempts(json), attempts(text));
+  const [a, b] = [text, json].map(({ events }) =>
+    events().find((e) => e.type === "round"),
+  );
+
+  assert.deepEqual([b.score, b.right], [a.score, a.right]);
+  assert.match(paste(json.run, stored).out, /nothing new/);
+});
+
+test("a new attempt in stored progress is added on its own, and an empty one adds nothing", () => {
+  const { run, events } = project();
+  const again = {
+    startedAt: at("11:00:00"),
+    logs: [finished("11:03:00")],
+  };
+
+  paste(run, stored);
+  const before = events().length;
+  const more = (attempt) =>
+    paste(run, { ...stored, attempts: [...stored.attempts, attempt] }).out;
+
+  assert.match(more({ startedAt: at("11:00:00") }), /nothing new/);
+  assert.match(more(again), /round 2: 3\/3/);
+  assert.equal(events().length, before + 1);
+});
+
+test("an attempt that isn't finished claims no right answers", () => {
+  const { run, events } = project();
+  const [{ startedAt, logs }] = stored.attempts;
+
+  paste(run, {
+    ...stored,
+    attempts: [{ startedAt, logs: logs.slice(0, 1) }],
+  });
+  assert.deepEqual(
+    events().map((e) => e.type),
+    ["attempt"],
+  );
+});
+
+test("progress that started over is told apart from what was saved before", () => {
+  const { run, events } = project();
+
+  // Before the app stored attempts, and after
+  run(["import"], log({ rounds: [round1] }));
+  const other = {
+    ...stored,
+    attempts: [
+      {
+        startedAt: at("12:00:00"),
+        logs: [
+          typed("12:01:00", "FAIL", "bread", "der Brot"),
+          finished("12:02:00"),
+        ],
+      },
+    ],
+  };
+
+  for (const log of [stored, other]) {
+    const { ok, out } = paste(run, log);
+
+    assert.ok(ok, out);
+  }
+  assert.equal(events().filter((e) => e.type === "round").length, 3);
+});
+
+test("stored progress names its exercise", () => {
+  const { run } = project();
+  const from = (id) => paste(run, { ...stored, id }).out;
+
+  assert.match(from("de.a1.food.words-2"), /from de\/a1\/food\/words-2/);
+  assert.match(from("de.a1.food.gone"), /No exercise has the key/);
+  assert.match(from(undefined), /doesn't say which exercise/);
+  assert.match(
+    run(["import"], JSON.stringify(stored).slice(0, 80)).out,
+    /not a complete/,
+  );
+});
+
+/** Adds an exercise of another type to the project's course. */
+function addExercise({ dir }, name, content) {
+  const root = dirname(dir);
+  const course = join(root, "course.ts");
+
+  writeFileSync(
+    join(root, `content/de/a1/food/${name}.json`),
+    JSON.stringify({ key: name, ...content }),
+  );
+  writeFileSync(
+    course,
+    readFileSync(course, "utf8").replace(
+      "exercises: [",
+      `exercises: [{ title: "${name}", route: "de/a1/food/${name}" },`,
+    ),
+  );
+}
+
+test("what has no answers is saved as an activity", () => {
+  const p = project();
+
+  addExercise(p, "lesson", { explanation: { markdown: "x" } });
+  addExercise(p, "talk", { audio: { audio: "x" } });
+  addExercise(p, "novel", { book: { book: "x" } });
+  const send = (id, ...logs) =>
+    paste(p.run, { id, attempts: [{ startedAt: at("09:00:00"), logs }] });
+
+  send("lesson", finished("10:00:00"));
+  send("talk", finished("10:01:00"));
+  send(
+    "novel",
+    {
+      timestamp: at("10:02:00"),
+      bookPlace: { cfi: "x", page: 12, pages: 96, chapter: "Meetings" },
+    },
+    finished("10:03:00"),
+  );
+  assert.deepEqual(
+    p.events().map(({ what, detail }) => [what, detail]),
+    [
+      ["marked as read", undefined],
+      ["listened to the end", undefined],
+      ["read up to", "page 12 of 96 · Meetings"],
+    ],
+  );
+});
+
+/** A submission that fails a test, then one that's accepted. */
+const code = "for x in range(3):\n    if x:\n\n        print(x)  # Answer: 1";
+const submissions = {
+  id: "sum",
+  attempts: [
+    {
+      startedAt: at("10:00:00"),
+      logs: [
+        {
+          timestamp: at("10:00:20"),
+          result: "RESULT_FAIL",
+          submission: {
+            code,
+            tests: [
+              { id: "example", verdict: "TEST_VERDICT_ACCEPTED", memoryKb: 9 },
+              {
+                id: "large",
+                verdict: "TEST_VERDICT_TIME_LIMIT",
+                timeMs: 5000,
+              },
+            ],
+          },
+        },
+        finished("10:00:20"),
+      ],
+    },
+    {
+      startedAt: at("10:01:00"),
+      logs: [
+        {
+          timestamp: at("10:01:20"),
+          result: "RESULT_SUBMITTED",
+          submission: {
+            code: "print(1)",
+            tests: [
+              { id: "example", verdict: "TEST_VERDICT_ACCEPTED" },
+              { id: "large", verdict: "TEST_VERDICT_ACCEPTED", timeMs: 4 },
+            ],
+          },
+        },
+        finished("10:01:20"),
+      ],
+    },
+  ],
+};
+
+test("submissions are saved with their code, and only a failed one waits for a cause", () => {
+  const p = project();
+  const { run, events } = p;
+
+  addExercise(p, "sum", {
+    coding: { problem: "P", tests: [{ id: "example" }, { id: "large" }] },
+  });
+  const { ok, out } = paste(run, submissions);
+
+  assert.ok(ok, out);
+  assert.match(out, /1 of 2 tests, time limit on large/);
+  assert.match(out, /example · accepted · 0 ms · 9 KB/);
+  assert.match(out, / 4\| {9}print\(x\)/);
+  const [failed, accepted] = events().filter((e) => e.type === "attempt");
+
+  assert.deepEqual([failed.code, accepted.code], [code, "print(1)"]);
+  assert.deepEqual([failed.outcome, accepted.outcome], ["mistake", "correct"]);
+  assert.doesNotMatch(run(["pending", "de/a1"]).out, /print\(1\)/);
+  assert.deepEqual(
+    events()
+      .filter((e) => e.type === "round")
+      .map((e) => e.score),
+    [
+      [0, 1],
+      [1, 1],
+    ],
+  );
+  assert.equal(failed.skill, "item:de/a1/food/sum#solution");
+  assert.equal(run(["judge", failed.id, "--cause", "gap"]).ok, true);
+  assert.match(
+    run(["history", "de/a1", "sum"]).out,
+    /correct · .*2 of 2 tests/,
+  );
+  assert.match(paste(run, submissions).out, /nothing new/);
+});

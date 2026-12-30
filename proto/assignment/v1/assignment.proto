@@ -5,6 +5,7 @@ package assignment.v1;
 import "exercises/choice/v1/gap_bank.proto";
 import "exercises/choice/v1/gap_choice.proto";
 import "exercises/choice/v1/multiple_choice.proto";
+import "exercises/coding/v1/coding.proto";
 import "exercises/self_check/v1/concept_cards.proto";
 import "exercises/study/v1/audio.proto";
 import "exercises/study/v1/book.proto";
@@ -36,5 +37,6 @@ message Assignment {
     exercises.choice.v1.GapChoice gap_choice = 8;
     exercises.choice.v1.GapBank gap_bank = 9;
     exercises.self_check.v1.ConceptCards concept_cards = 10;
+    exercises.coding.v1.Coding coding = 11;
   }
 }

@@ -10,14 +10,13 @@ import { readAssignment } from "@/content/assignment";
 import { contentUrl } from "@/content/storage";
 import { findExercise, nextLink } from "@/data/course";
 import Assignment from "@/exercises/Assignment";
-import { TaskRouteProvider } from "@/providers/TaskRouteProvider";
 
 /** The exercise whose content lives at `route` (downloaded if it isn't yet), with its top bar. */
 export default function Task({ route }: { route: string }) {
   const found = findExercise(route);
 
   return (
-    <TaskRouteProvider route={route}>
+    <>
       <PageNavigation
         title={
           found && (
@@ -56,7 +55,7 @@ export default function Task({ route }: { route: string }) {
           <FileAssignment key={file.key} file={file} next={nextLink(route)} />
         )}
       </Content.Data>
-    </TaskRouteProvider>
+    </>
   );
 }
 

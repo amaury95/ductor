@@ -1681,6 +1681,7 @@ export const courses: Record<string, Level[]> = {
             },
             { title: "Gap bank", route: "test/views/gap-bank" },
             { title: "Concept cards", route: "test/views/concept-cards" },
+            { title: "Coding", route: "test/views/coding" },
           ],
         },
       ],

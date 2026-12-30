@@ -8,17 +8,10 @@ import { Button, Kbd, Label, TextArea, TextField } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
 import { articleOf, diagnoseMistake, type Article } from "./german";
-import {
-  matchAnswer,
-  mostMissed,
-  normalizeAnswer,
-  spacedRetrieval,
-  totalCounts,
-  usePracticeProgress,
-} from "./practice";
+import { itemsLeft, matchAnswer, normalizeAnswer, resultOf } from "./practice";
+import { countResults } from "./progress";
+import { useProgress } from "./useProgress";
 
-import { TypingProgressSchema } from "@/gen/exercises/typing/v1/typing_progress_pb";
-import LoadingBody from "@/components/LoadingBody";
 import AnswerComparison from "@/components/practice/AnswerComparison";
 import AttemptFooter from "@/components/practice/AttemptFooter";
 import FlipCard from "@/components/practice/FlipCard";
@@ -26,7 +19,7 @@ import { en as labels } from "@/components/practice/labels";
 import LetterKeys from "@/components/practice/LetterKeys";
 import OutcomeHeading from "@/components/practice/OutcomeHeading";
 import PracticeProgress from "@/components/practice/PracticeProgress";
-import RoundComplete from "@/components/practice/RoundComplete";
+import { Finished } from "@/components/practice/SeeResults";
 
 /** Letters offered as buttons, by the answers' language. */
 const specialLetters: Record<string, string[] | undefined> = {
@@ -53,27 +46,23 @@ type Reveal = {
 export default function TypingExercise({ content }: ExerciseProps<Typing>) {
   const { instructions, items, language } = content;
   const ids = useMemo(() => items.map((item) => item.id), [items]);
-  const practice = usePracticeProgress(
-    TypingProgressSchema,
-    ids,
-    spacedRetrieval,
+  const { attempts, logs, add } = useProgress();
+  const left = useMemo(
+    () => itemsLeft(ids, logs, { spaced: true }),
+    [ids, logs],
   );
-  const { round } = practice;
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
   const [answer, setAnswer] = useState("");
   const [reveal, setReveal] = useState<Reveal>();
 
-  const current = items.find((item) => item.id === round.currentId);
-  const upcoming = [round.currentId, ...round.queue].filter(Boolean);
+  const current = items.find((item) => item.id === left[0]);
   const letters = specialLetters[language];
 
   useEffect(() => {
     if (reveal) continueRef.current?.focus();
     else fieldRef.current?.focus();
-  }, [reveal, round.currentId]);
-
-  if (practice.status === "loading") return <LoadingBody />;
+  }, [reveal, current]);
 
   const grade = (mode: "typed" | "pass") => {
     if (!current || reveal) return;
@@ -83,11 +72,16 @@ export default function TypingExercise({ content }: ExerciseProps<Typing>) {
     const outcome: PracticeOutcome =
       mode === "pass" ? "pass" : matched ? "correct" : "mistake";
 
-    practice.record(
-      current.id,
-      outcome,
-      mode === "typed" ? submitted : undefined,
-    );
+    add({
+      result: resultOf[outcome],
+      data: {
+        case: "typed",
+        value: {
+          itemId: current.id,
+          text: mode === "typed" ? submitted : "",
+        },
+      },
+    });
     setReveal({
       item: current,
       outcome,
@@ -109,53 +103,17 @@ export default function TypingExercise({ content }: ExerciseProps<Typing>) {
   // The item on the card: the one just graded while its feedback shows
   const item = reveal?.item ?? current;
 
-  if (!item)
-    return (
-      <RoundComplete
-        description="Every item was typed correctly twice. Your record below keeps every attempt, across all your practice."
-        labels={labels}
-        language={language}
-        log={{
-          entries: practice.log,
-          describe: (id) => {
-            const logged = items.find((entry) => entry.id === id);
-
-            return (
-              logged && { prompt: logged.prompt, expected: logged.answers[0] }
-            );
-          },
-        }}
-        record={totalCounts(ids, practice.countsById)}
-        review={mostMissed(items, practice.countsById).map(
-          ({ item: missed, misses }) => ({
-            id: missed.id,
-            answer: <Answer answer={missed.answers[0]} language={language} />,
-            prompt: missed.prompt,
-            misses,
-          }),
-        )}
-        title={<>All {items.length} items cleared</>}
-        onRestart={() => {
-          practice.restart();
-          next();
-        }}
-      />
-    );
+  if (!item) return <Finished />;
 
   return (
     <Layout.Body className="flex-col">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-2 pb-10 sm:px-8 md:pt-6">
         <PracticeProgress
-          done={items.length - new Set(upcoming).size}
+          done={items.length - left.length}
           labels={labels}
           total={items.length}
-          totals={round.totals}
+          totals={countResults(logs)}
         />
-        {practice.status === "error" && (
-          <p className="rounded-xl bg-default px-4 py-3 text-sm" role="alert">
-            {labels.loadError}
-          </p>
-        )}
         {instructions && (
           <p className="px-1 text-sm text-muted">{instructions}</p>
         )}
@@ -169,10 +127,13 @@ export default function TypingExercise({ content }: ExerciseProps<Typing>) {
                 </h2>
                 <Feedback language={language} reveal={reveal} />
                 <AttemptFooter
-                  comesBackIn={upcoming.indexOf(item.id)}
+                  comesBackIn={left.indexOf(item.id)}
                   continueRef={continueRef}
-                  counts={practice.countsById[item.id]}
-                  isLast={round.completed}
+                  counts={countResults(
+                    attempts.flatMap((attempt) => attempt.logs),
+                    item.id,
+                  )}
+                  isLast={left.length === 0}
                   labels={labels}
                   onContinue={next}
                 />

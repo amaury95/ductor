@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package exercises.study.v1;
+
+// The learner opened a letter.
+message LetterViewed {
+  // Its upper case.
+  string letter = 1;
+}
+
+// Where the learner is in the audio. It replaces the attempt's previous place.
+message AudioPlace {
+  // In seconds.
+  double position = 1;
+  // Whether it was playing at that point, so it carries on by itself on return.
+  bool playing = 2;
+}
+
+// Where the learner is in the book. It replaces the attempt's previous place.
+message BookPlace {
+  // The exact place, as an EPUB CFI: where the reader reopens.
+  string cfi = 1;
+  // Counted from 1.
+  uint32 page = 2;
+  // How many pages the book has.
+  uint32 pages = 3;
+  // The contents entry that page belongs to. Empty if there is none.
+  string chapter = 4;
+}

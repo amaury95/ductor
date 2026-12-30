@@ -61,7 +61,7 @@ const nowLocal = () => {
 };
 
 // ---------------------------------------------------------------------------
-// The app's "Copy log" text
+// What the app's "Copy log" gives
 
 const ACTIVITY =
   "Viewed|Marked as read|Marked as unread|Listened to the end|Read up to|Plan saved|Tried it for real|Reviewed";
@@ -89,16 +89,128 @@ function unflatten(text) {
     .replace(/\s+(?=No mistakes\.)/g, "\n");
 }
 
+/** Local time, as the text logs give it, to the second. */
+const local = (date) =>
+  new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 19);
+
+/** A verdict in words, such as "time limit". */
+const words = (name = "") =>
+  name
+    .replace(/^TEST_VERDICT_/, "")
+    .toLowerCase()
+    .replaceAll("_", " ");
+
+const RESULTS = {
+  RESULT_FAIL: "Mistake",
+  RESULT_MISSED: "Passed",
+  RESULT_SUBMITTED: "Correct",
+};
+
+/** A log as an attempt at an item, or nothing if it wasn't graded. */
+function graded({ timestamp, result, typed, chosen, recalled, submission }) {
+  const outcome = RESULTS[result];
+  const { itemId, text, option } = typed ?? chosen ?? recalled ?? {};
+  const answer = text ?? option;
+  const at = local(new Date(timestamp)).slice(0, 16);
+
+  if (!outcome) return undefined;
+  if (submission)
+    return {
+      at,
+      outcome,
+      id: "solution",
+      code: submission.code ?? "",
+      tests: (submission.tests ?? []).map(({ verdict, timeMs, ...test }) => ({
+        ...test,
+        verdict: words(verdict),
+        timeMs: timeMs ?? 0,
+      })),
+    };
+
+  return {
+    at,
+    outcome,
+    id: itemId,
+    ...(answer && { answer: oneLine(answer) }),
+  };
+}
+
+/** A log as something the learner did that has no grade. */
+function done({ timestamp, letterViewed, bookPlace, finished }) {
+  const at = local(new Date(timestamp)).slice(0, 16);
+
+  if (letterViewed)
+    return { at, outcome: "Viewed", detail: letterViewed.letter };
+  if (bookPlace) {
+    const { page, pages, chapter } = bookPlace;
+
+    return {
+      at,
+      outcome: "Read up to",
+      detail: `page ${page} of ${pages}${chapter ? ` · ${chapter}` : ""}`,
+    };
+  }
+
+  // What was finished depends on the exercise: see FINISHED
+  return finished && { at, outcome: "Finished" };
+}
+
+/**
+ * What "Copy log" gives, in the form of a parsed log. It leaves out drafts, and right answers
+ * except submitted work: in a finished attempt, every item that isn't listed was right.
+ */
+function fromStored({ id, attempts = [] }) {
+  const logs = attempts.flatMap((attempt) => attempt.logs ?? []);
+
+  if (!id) fail("This log doesn't say which exercise it's from.");
+  if (!logs.length) fail("Nothing has been recorded in this log yet.");
+
+  return {
+    key: id,
+    // Tells these attempts from those before the learner's progress was reset
+    history: attempts[0].startedAt,
+    // The last thing done, so that the same log is always the same
+    exported: local(new Date(logs.at(-1).timestamp)),
+    truncated: false,
+    activity: logs.map(done).filter(Boolean),
+    rounds: attempts.map(({ logs = [] }, i) => ({
+      n: i + 1,
+      at: logs.length
+        ? local(new Date(logs.at(-1).timestamp)).slice(0, 16)
+        : undefined,
+      finished: logs.some((log) => log.finished),
+      entries: logs.map(graded).filter(Boolean),
+    })),
+  };
+}
+
 /** The first line of a log. The app was called Language Builder before. */
-const logHeading = /(?:Ductor|Language Builder) exercise log/g;
+const logHeading = /(?:Ductor|Language Builder) exercise log/;
 
-/** Indentation, numbering and underlines are optional: chat apps remove them. */
+/**
+ * A copied log: the JSON the app stores, or the text that older versions of the app copied.
+ * In the text, indentation, numbering and underlines are optional: chat apps remove them.
+ */
 export function parseLog(input) {
-  let text = input.replace(/\r/g, "");
-  const headings = [...text.matchAll(logHeading)];
+  if (!logHeading.test(input)) {
+    const json = input.slice(input.indexOf("{"), input.lastIndexOf("}") + 1);
+    let stored;
 
-  if (!headings.length)
-    fail('This is not an exercise log: it has no "Ductor exercise log" line.');
+    try {
+      stored = JSON.parse(json);
+    } catch {
+      fail(
+        "This is not a complete exercise log. Ask the learner to press Copy log again and paste all of it.",
+      );
+    }
+
+    return fromStored(stored);
+  }
+  let text = input.replace(/\r/g, "");
+  const headings = [...text.matchAll(new RegExp(logHeading, "g"))];
+
   text = text.slice(headings[0].index);
   if (headings.length > 1)
     fail("There are several logs in this text. Import them one at a time.");
@@ -175,12 +287,30 @@ export function parseLog(input) {
 export function readContent(file) {
   if (!file) return undefined;
   const [type] = Object.keys(file).filter((field) => field !== "key");
+
+  // One item: the whole problem
+  if (type === "coding")
+    return {
+      key: file.key,
+      kind: type,
+      items: [{ id: "solution" }],
+    };
   const exercise = file[type];
   const line = (id) =>
     exercise.text
       .split("\n")
       .find((l) => l.includes(`{{${id}}}`))
       ?.replace(/\{\{.*?\}\}/g, "___");
+
+  if (type === "letters")
+    return {
+      key: file.key,
+      kind: type,
+      items: exercise.letters.map(({ upper, lower, name }) => ({
+        id: upper,
+        prompt: `${upper}${lower} (${name})`,
+      })),
+    };
   const items = exercise.gaps
     ? exercise.gaps.map(({ id, prompt, answer }, i) => ({
         id,
@@ -226,6 +356,8 @@ export function skillOf(kind, route, itemId, expected) {
 }
 
 export function findItem(content, entry) {
+  if (entry.id !== undefined)
+    return content?.items.find((item) => item.id === entry.id);
   const prompt = entry.task && oneLine(entry.task);
   const expected = entry.expected && oneLine(entry.expected);
   const all = (content?.items ?? []).map((item) => {
@@ -405,6 +537,15 @@ class Store {
 // ---------------------------------------------------------------------------
 // Importing
 
+/** What finishing means, for the types without answers. */
+const FINISHED = {
+  explanation: "Marked as read",
+  audio: "Listened to the end",
+};
+
+/** The types without answers, which have no rounds. */
+const UNGRADED = new Set(["letters", "explanation", "audio", "book"]);
+
 /** The events a log adds: its attempts, one result per round, and other activity. */
 export function logEvents(log, exercise, content, existing, history = 1) {
   const { route } = exercise;
@@ -420,28 +561,34 @@ export function logEvents(log, exercise, content, existing, history = 1) {
   };
   const seen = new Map();
 
-  for (const a of log.activity) {
-    const base = hash(route, history, a.at, a.outcome, a.detail ?? "");
+  for (const { at, outcome, detail: about } of log.activity) {
+    const what = outcome === "Finished" ? FINISHED[content?.kind] : outcome;
+
+    if (!what) continue;
+    const detail =
+      content?.items.find((item) => item.id === about)?.prompt ?? about;
+    const base = hash(route, history, at, what, detail ?? "");
 
     add({
       type: "activity",
       id: base,
-      at: a.at,
+      at,
       route,
-      what: a.outcome.toLowerCase(),
-      ...(a.detail && { detail: a.detail }),
+      what: what.toLowerCase(),
+      ...(detail && { detail }),
     });
   }
 
   for (const [index, round] of log.rounds.entries()) {
+    if (UNGRADED.has(content?.kind)) break;
     const roundId = `${route}#${history}.${round.n}`;
     const attempts = round.entries.map((entry) => {
       const item = content && findItem(content, entry);
-      const itemId = item?.id ?? `?${oneLine(entry.task ?? "")}`;
+      const itemId = item?.id ?? `?${entry.id ?? oneLine(entry.task ?? "")}`;
 
       if (content && !item)
         warnings.push(
-          `Not in the exercise's content any more: "${entry.task}"`,
+          `Not in the exercise's content any more: "${entry.task ?? entry.id}"`,
         );
       const base = hash(
         route,
@@ -449,13 +596,12 @@ export function logEvents(log, exercise, content, existing, history = 1) {
         itemId,
         entry.at,
         entry.outcome,
-        entry.answer ?? "",
+        entry.code ?? entry.answer ?? "",
       );
       const copy = (seen.get(base) ?? 0) + 1;
 
       seen.set(base, copy);
-      const expected =
-        entry.expected ?? (item && item.answers?.[0]);
+      const expected = entry.expected ?? (item && item.answers?.[0]);
 
       return {
         type: "attempt",
@@ -468,10 +614,14 @@ export function logEvents(log, exercise, content, existing, history = 1) {
         outcome: { Correct: "correct", Mistake: "mistake", Passed: "pass" }[
           entry.outcome
         ],
-        prompt: entry.task,
+        prompt: entry.task ?? item?.prompt ?? itemId,
         ...(expected && { expected }),
         ...(entry.answer !== undefined && { answer: entry.answer }),
         ...(entry.review && { review: entry.review }),
+        ...(entry.tests && {
+          tests: entry.tests,
+          code: entry.code,
+        }),
       };
     });
 
@@ -493,23 +643,29 @@ export function logEvents(log, exercise, content, existing, history = 1) {
     )
       fail(
         `Round ${round.n} of ${route} differs from the one already saved. If the learner's progress in the app ` +
-          `was reset, import again with --history ${history + 1}. Otherwise check that the log is complete.`,
+          `was reset, import again with --history ${Number(history) + 1 || 2}. Otherwise check that the log is complete.`,
       );
     attempts.forEach(add);
-    if (!round.score || (previous && previous.exported >= log.exported))
-      continue;
-
     const missed = [
       ...new Set(
         attempts.filter((a) => a.outcome !== "correct").map((a) => a.item),
       ),
     ];
-    const [right, tried] = round.score;
-    // Right answers aren't listed in the log. They're certain only when every item came up
+    const score =
+      round.score ??
+      (round.finished && total > 0
+        ? [total - missed.filter((id) => !id.startsWith("?")).length, total]
+        : undefined);
+
+    if (!score || (previous && previous.exported >= log.exported)) continue;
+
+    const [right, tried] = score;
+    // Right answers aren't listed in the log, except submitted work. They're certain only when every item came up
     // and every listed one is still in the content.
     const complete =
       total > 0 && tried === total && !missed.some((id) => id.startsWith("?"));
     const at =
+      round.at ??
       attempts.at(-1)?.at ??
       (index === log.rounds.length - 1
         ? log.exported
@@ -521,21 +677,16 @@ export function logEvents(log, exercise, content, existing, history = 1) {
       );
     const rightItems = complete
       ? content.items
-          .filter((i) => !missed.includes(i.id))
+          .filter((i) => !attempts.some((a) => a.item === i.id))
           .map((i) => ({
             item: i.id,
-            skill: skillOf(
-              content.kind,
-              route,
-              i.id,
-              i.answers?.[0],
-            ),
+            skill: skillOf(content.kind, route, i.id, i.answers?.[0]),
           }))
       : [];
 
     const event = {
       type: "round",
-      id: hash(roundId, log.exported, round.score, missed),
+      id: hash(roundId, log.exported, score, missed),
       round: roundId,
       at,
       exported: log.exported,
@@ -563,6 +714,13 @@ async function resolveExercise(store, log, route) {
     return (
       all.find((e) => e.route === route) ??
       fail(`No such exercise in the course data: ${route}`)
+    );
+  if (log.key)
+    return (
+      all.find((e) => store.content(e.route)?.key === log.key) ??
+      fail(
+        `No exercise has the key ${log.key}. Its file may be missing: pass --route.`,
+      )
     );
   let found = all.filter(
     (e) => e.title === log.title && (!log.course || e.label === log.course),
@@ -616,6 +774,35 @@ export function currentRounds(events) {
   return [...rounds.values()];
 }
 
+/** What the learner wrote, in one line. For code: how its tests went. */
+function written({ answer, tests }) {
+  if (!tests) return answer;
+  const failed = tests.filter((t) => t.verdict !== "accepted");
+
+  return [
+    `${tests.length - failed.length} of ${tests.length} tests`,
+    ...failed.map((t) => `${t.verdict} on ${t.id}`),
+  ].join(", ");
+}
+
+/** Submitted code and what each test used, or nothing for other attempts. */
+const submission = ({ tests, code }) =>
+  tests
+    ? [
+        "",
+        ...tests.map((t) =>
+          [
+            `      ${t.id}`,
+            t.verdict,
+            `${t.timeMs} ms`,
+            ...(t.memoryKb === undefined ? [] : [`${t.memoryKb} KB`]),
+            ...(t.detail ? [t.detail] : []),
+          ].join(" · "),
+        ),
+        ...code.split("\n").map((line, i) => `      ${i + 1}| ${line}`),
+      ].join("\n")
+    : "";
+
 export function skillStates(events, rules = new Map()) {
   const judged = judgements(events);
   const evidence = new Map();
@@ -654,7 +841,7 @@ export function skillStates(events, rules = new Map()) {
     const j = judged.get(a.id);
 
     if (a.outcome === "correct") {
-      // Only `add` records these: right first time
+      // From `add`, or accepted code
       note(a.skill, a.at, a.recognition ? "seen" : "right");
       for (const rule of rulesOf(a.route, a.item, a.skill, a.rules))
         note(`rule:${rule}`, a.at, a.recognition ? "seen" : "right");
@@ -670,7 +857,7 @@ export function skillStates(events, rules = new Map()) {
           : cause === "typo" || cause === "new"
             ? undefined
             : "doubt";
-    const extra = { answer: a.answer, attempt: a.id, cause };
+    const extra = { answer: written(a), attempt: a.id, cause };
 
     if (kind) note(a.skill, a.at, kind, extra);
     // A rule is only blamed when the judgement names it
@@ -1103,7 +1290,7 @@ const commands = {
       exercise,
       content,
       store.events(exercise.course).filter((e) => e.route === exercise.route),
-      Number(o.history ?? 1),
+      o.history ? Number(o.history) : (log.history ?? 1),
     );
 
     store.append(exercise.course, added);
@@ -1352,7 +1539,7 @@ const commands = {
       )
         rows.push([
           e.at,
-          `${e.outcome} · ${e.skill} · ${e.answer ?? "-"} · ${j?.cause ?? "no cause"}${j?.note ? ` (${j.note})` : ""} · ${e.id}`,
+          `${e.outcome} · ${e.skill} · ${written(e) ?? "-"} · ${e.outcome === "correct" ? "" : `${j?.cause ?? "no cause"}${j?.note ? ` (${j.note})` : ""} · `}${e.id}${submission(e)}`,
         ]);
     }
     for (const r of currentRounds(events))
@@ -1505,7 +1692,9 @@ function printPending(attempts, events) {
   );
   for (const a of attempts)
     console.log(
-      `  ${a.id} · ${oneLine(a.expected ?? a.prompt ?? "")} · ${oneLine(a.answer ?? "-")} · ${other(a) ? "another answer from this course" : difference(a.answer, a.expected)}`,
+      a.tests
+        ? `  ${a.id} · ${a.route} · ${written(a)}${submission(a)}`
+        : `  ${a.id} · ${oneLine(a.expected ?? a.prompt ?? "")} · ${oneLine(a.answer ?? "-")} · ${other(a) ? "another answer from this course" : difference(a.answer, a.expected)}`,
     );
 }
 

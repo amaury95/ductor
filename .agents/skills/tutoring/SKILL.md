@@ -39,22 +39,22 @@ Everything else is the app: its code, tests, dependencies, build and settings. C
 
 Do all of this in the same turn.
 
-1. **Import it exactly as pasted.** Don't retype, shorten or correct it. Each log goes in separately. Logs without indentation or line breaks work too.
+1. **Import it exactly as pasted.** It's JSON on one line. Don't retype, shorten or correct it. Each log goes in separately. If it's too long to paste in a command, save it to a temporary file and use `$P import <file>`.
 
    ```bash
    $P import <<'LOG'
-   Ductor exercise log
-   …
+   {"id":"…","attempts":[…]}
    LOG
    ```
 
-   Importing a log twice is safe: only new rounds are added. If you can't tell which course it belongs to, ask.
+   Importing a log twice is safe: only new rounds are added. `id` is the exercise's key, and each attempt is a round, oldest first. Right answers are left out to keep the log short, except submitted code: in a finished attempt, every item that isn't listed was right. If no exercise has the key, add `--route <route>`. The text logs of older versions of the app work too.
 2. **Give every listed mistake a cause** (see [Causes](#causes)). The command prints them with their ids, and `$P pending <course>` lists them again.
 
    ```bash
    $P judge 0a1b2c3d4e,1b2c3d4e5f --cause gap --rules noun-gender
    $P judge 2c3d4e5f60 --cause gap --confused-with <word>
    ```
+   For a program, [Read a submission](references/exercises/coding.md#read-a-submission) says what to look at.
 3. **Read the brief and the course's files,** and choose exactly one next exercise (see [Decide](#decide)). If it already exists, use it.
 4. **Create it** if it doesn't exist, and make it the current one, as [exercises.md](references/exercises.md) describes.
 5. **Save the decision** with its evidence. The exercise must already be in the course.

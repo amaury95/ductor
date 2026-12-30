@@ -4,6 +4,16 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { Chosen } from "../../choice/v1/logs_pb.ts";
+import { file_exercises_choice_v1_logs } from "../../choice/v1/logs_pb.ts";
+import type { Draft, Submission } from "../../coding/v1/logs_pb.ts";
+import { file_exercises_coding_v1_logs } from "../../coding/v1/logs_pb.ts";
+import type { Recalled } from "../../self_check/v1/logs_pb.ts";
+import { file_exercises_self_check_v1_logs } from "../../self_check/v1/logs_pb.ts";
+import type { AudioPlace, BookPlace, LetterViewed } from "../../study/v1/logs_pb.ts";
+import { file_exercises_study_v1_logs } from "../../study/v1/logs_pb.ts";
+import type { Typed } from "../../typing/v1/logs_pb.ts";
+import { file_exercises_typing_v1_logs } from "../../typing/v1/logs_pb.ts";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message, UnknownEnum } from "@bufbuild/protobuf";
@@ -12,191 +22,218 @@ import type { Message, UnknownEnum } from "@bufbuild/protobuf";
  * Describes the file exercises/progress/v1/progress.proto.
  */
 export const file_exercises_progress_v1_progress: GenFile = /*@__PURE__*/
-  fileDesc("CiRleGVyY2lzZXMvcHJvZ3Jlc3MvdjEvcHJvZ3Jlc3MucHJvdG8SFWV4ZXJjaXNlcy5wcm9ncmVzcy52MSKeAQoITG9nRW50cnkSJgoCYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjIKB291dGNvbWUYAiABKA4yIS5leGVyY2lzZXMucHJvZ3Jlc3MudjEuTG9nT3V0Y29tZRIPCgJpZBgDIAEoCUgAiAEBEhMKBmFuc3dlchgEIAEoCUgBiAEBQgUKA19pZEIJCgdfYW5zd2VyIkMKDlByYWN0aWNlQ291bnRzEg8KB2NvcnJlY3QYASABKA0SEAoIbWlzdGFrZXMYAiABKA0SDgoGcGFzc2VzGAMgASgNIvsBCg1QcmFjdGljZVJvdW5kEhcKCmN1cnJlbnRfaWQYASABKAlIAIgBARINCgVxdWV1ZRgCIAMoCRIRCgljb21wbGV0ZWQYAyABKAgSNQoGdG90YWxzGAQgASgLMiUuZXhlcmNpc2VzLnByb2dyZXNzLnYxLlByYWN0aWNlQ291bnRzEjwKBGhpdHMYBSADKAsyLi5leGVyY2lzZXMucHJvZ3Jlc3MudjEuUHJhY3RpY2VSb3VuZC5IaXRzRW50cnkaKwoJSGl0c0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoDToCOAFCDQoLX2N1cnJlbnRfaWQqgwIKCkxvZ091dGNvbWUSGwoXTE9HX09VVENPTUVfVU5TUEVDSUZJRUQQABIXChNMT0dfT1VUQ09NRV9DT1JSRUNUEAESFwoTTE9HX09VVENPTUVfTUlTVEFLRRACEhQKEExPR19PVVRDT01FX1BBU1MQAxIWChJMT0dfT1VUQ09NRV9WSUVXRUQQBBIUChBMT0dfT1VUQ09NRV9SRUFEEAUSFgoSTE9HX09VVENPTUVfVU5SRUFEEAYSGAoUTE9HX09VVENPTUVfTElTVEVORUQQBxIXChNMT0dfT1VUQ09NRV9SRUFDSEVEEAgSFwoTTE9HX09VVENPTUVfUkVTVEFSVBAJYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiRleGVyY2lzZXMvcHJvZ3Jlc3MvdjEvcHJvZ3Jlc3MucHJvdG8SFWV4ZXJjaXNlcy5wcm9ncmVzcy52MSJICghQcm9ncmVzcxIKCgJpZBgBIAEoCRIwCghhdHRlbXB0cxgCIAMoCzIeLmV4ZXJjaXNlcy5wcm9ncmVzcy52MS5BdHRlbXB0ImMKB0F0dGVtcHQSLgoKc3RhcnRlZF9hdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKAoEbG9ncxgCIAMoCzIaLmV4ZXJjaXNlcy5wcm9ncmVzcy52MS5Mb2civgQKA0xvZxItCgl0aW1lc3RhbXAYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KBnJlc3VsdBgCIAEoDjIdLmV4ZXJjaXNlcy5wcm9ncmVzcy52MS5SZXN1bHQSMwoIZmluaXNoZWQYAyABKAsyHy5leGVyY2lzZXMucHJvZ3Jlc3MudjEuRmluaXNoZWRIABIrCgV0eXBlZBgEIAEoCzIaLmV4ZXJjaXNlcy50eXBpbmcudjEuVHlwZWRIABItCgZjaG9zZW4YBSABKAsyGy5leGVyY2lzZXMuY2hvaWNlLnYxLkNob3NlbkgAEjUKCHJlY2FsbGVkGAYgASgLMiEuZXhlcmNpc2VzLnNlbGZfY2hlY2sudjEuUmVjYWxsZWRIABI5Cg1sZXR0ZXJfdmlld2VkGAcgASgLMiAuZXhlcmNpc2VzLnN0dWR5LnYxLkxldHRlclZpZXdlZEgAEjUKC2F1ZGlvX3BsYWNlGAggASgLMh4uZXhlcmNpc2VzLnN0dWR5LnYxLkF1ZGlvUGxhY2VIABIzCgpib29rX3BsYWNlGAkgASgLMh0uZXhlcmNpc2VzLnN0dWR5LnYxLkJvb2tQbGFjZUgAEisKBWRyYWZ0GAogASgLMhouZXhlcmNpc2VzLmNvZGluZy52MS5EcmFmdEgAEjUKCnN1Ym1pc3Npb24YCyABKAsyHy5leGVyY2lzZXMuY29kaW5nLnYxLlN1Ym1pc3Npb25IAEIGCgRkYXRhIgoKCEZpbmlzaGVkKoABCgZSZXN1bHQSFgoSUkVTVUxUX1VOU1BFQ0lGSUVEEAASEgoOUkVTVUxUX1NVQ0NFU1MQARIPCgtSRVNVTFRfRkFJTBACEhEKDVJFU1VMVF9NSVNTRUQQAxIUChBSRVNVTFRfU1VCTUlUVEVEEAQSEAoMUkVTVUxUX0RSQUZUEAViBnByb3RvMw", [file_exercises_choice_v1_logs, file_exercises_coding_v1_logs, file_exercises_self_check_v1_logs, file_exercises_study_v1_logs, file_exercises_typing_v1_logs, file_google_protobuf_timestamp]);
 
 /**
- * One line of an exercise's activity log. It holds IDs rather than prompts, to
- * keep progress small: the text comes from the content when the log is copied.
+ * What is saved about a learner's work on an exercise, whatever its type.
  *
- * @generated from message exercises.progress.v1.LogEntry
+ * @generated from message exercises.progress.v1.Progress
  */
-export type LogEntry = Message<"exercises.progress.v1.LogEntry"> & {
+export type Progress = Message<"exercises.progress.v1.Progress"> & {
   /**
-   * @generated from field: google.protobuf.Timestamp at = 1;
-   */
-  at?: Timestamp | undefined;
-
-  /**
-   * @generated from field: exercises.progress.v1.LogOutcome outcome = 2;
-   */
-  outcome: LogOutcome;
-
-  /**
-   * The item acted on. Lesson-wide events and restarts have none.
+   * The exercise's permanent ID, its `key`.
    *
-   * @generated from field: optional string id = 3;
+   * @generated from field: string id = 1;
    */
-  id?: string | undefined;
+  id: string;
 
   /**
-   * What the learner wrote or chose. Absent after a pass.
+   * Oldest first. The last one defines the view.
    *
-   * @generated from field: optional string answer = 4;
+   * @generated from field: repeated exercises.progress.v1.Attempt attempts = 2;
    */
-  answer?: string | undefined;
+  attempts: Attempt[];
 };
 
 /**
- * Describes the message exercises.progress.v1.LogEntry.
- * Use `create(LogEntrySchema)` to create a new message.
+ * Describes the message exercises.progress.v1.Progress.
+ * Use `create(ProgressSchema)` to create a new message.
  */
-export const LogEntrySchema: GenMessage<LogEntry> = /*@__PURE__*/
+export const ProgressSchema: GenMessage<Progress> = /*@__PURE__*/
   messageDesc(file_exercises_progress_v1_progress, 0);
 
 /**
- * How often the learner was right, was wrong and passed.
+ * One try at the exercise, from the start to its summary.
  *
- * @generated from message exercises.progress.v1.PracticeCounts
+ * @generated from message exercises.progress.v1.Attempt
  */
-export type PracticeCounts = Message<"exercises.progress.v1.PracticeCounts"> & {
+export type Attempt = Message<"exercises.progress.v1.Attempt"> & {
   /**
-   * @generated from field: uint32 correct = 1;
+   * When the learner opened the exercise, or started it again.
+   *
+   * @generated from field: google.protobuf.Timestamp started_at = 1;
    */
-  correct: number;
+  startedAt?: Timestamp | undefined;
 
   /**
-   * @generated from field: uint32 mistakes = 2;
+   * Oldest first. The view continues from what they add up to.
+   *
+   * @generated from field: repeated exercises.progress.v1.Log logs = 2;
    */
-  mistakes: number;
-
-  /**
-   * @generated from field: uint32 passes = 3;
-   */
-  passes: number;
+  logs: Log[];
 };
 
 /**
- * Describes the message exercises.progress.v1.PracticeCounts.
- * Use `create(PracticeCountsSchema)` to create a new message.
+ * Describes the message exercises.progress.v1.Attempt.
+ * Use `create(AttemptSchema)` to create a new message.
  */
-export const PracticeCountsSchema: GenMessage<PracticeCounts> = /*@__PURE__*/
+export const AttemptSchema: GenMessage<Attempt> = /*@__PURE__*/
   messageDesc(file_exercises_progress_v1_progress, 1);
 
 /**
- * The retry queue of a practice exercise.
+ * One thing the learner did. It holds IDs rather than prompts, to keep progress
+ * small.
  *
- * @generated from message exercises.progress.v1.PracticeRound
+ * @generated from message exercises.progress.v1.Log
  */
-export type PracticeRound = Message<"exercises.progress.v1.PracticeRound"> & {
+export type Log = Message<"exercises.progress.v1.Log"> & {
   /**
-   * The item shown next. Absent once the round is complete.
-   *
-   * @generated from field: optional string current_id = 1;
+   * @generated from field: google.protobuf.Timestamp timestamp = 1;
    */
-  currentId?: string | undefined;
+  timestamp?: Timestamp | undefined;
 
   /**
-   * The items after the current one, including scheduled retries.
+   * Unspecified when there is nothing to grade.
    *
-   * @generated from field: repeated string queue = 2;
+   * @generated from field: exercises.progress.v1.Result result = 2;
    */
-  queue: string[];
+  result: Result;
 
   /**
-   * @generated from field: bool completed = 3;
-   */
-  completed: boolean;
-
-  /**
-   * Totals across every round of this exercise.
+   * Each exercise type defines its own, beside its content.
    *
-   * @generated from field: exercises.progress.v1.PracticeCounts totals = 4;
+   * @generated from oneof exercises.progress.v1.Log.data
    */
-  totals?: PracticeCounts | undefined;
-
-  /**
-   * Typed recall and concept cards: each item's run of spaced correct answers
-   * this round. 0 marks an item just missed.
-   *
-   * @generated from field: map<string, uint32> hits = 5;
-   */
-  hits: { [key: string]: number };
+  data: {
+    /**
+     * @generated from field: exercises.progress.v1.Finished finished = 3;
+     */
+    value: Finished;
+    case: "finished";
+  } | {
+    /**
+     * @generated from field: exercises.typing.v1.Typed typed = 4;
+     */
+    value: Typed;
+    case: "typed";
+  } | {
+    /**
+     * @generated from field: exercises.choice.v1.Chosen chosen = 5;
+     */
+    value: Chosen;
+    case: "chosen";
+  } | {
+    /**
+     * @generated from field: exercises.self_check.v1.Recalled recalled = 6;
+     */
+    value: Recalled;
+    case: "recalled";
+  } | {
+    /**
+     * @generated from field: exercises.study.v1.LetterViewed letter_viewed = 7;
+     */
+    value: LetterViewed;
+    case: "letterViewed";
+  } | {
+    /**
+     * @generated from field: exercises.study.v1.AudioPlace audio_place = 8;
+     */
+    value: AudioPlace;
+    case: "audioPlace";
+  } | {
+    /**
+     * @generated from field: exercises.study.v1.BookPlace book_place = 9;
+     */
+    value: BookPlace;
+    case: "bookPlace";
+  } | {
+    /**
+     * @generated from field: exercises.coding.v1.Draft draft = 10;
+     */
+    value: Draft;
+    case: "draft";
+  } | {
+    /**
+     * @generated from field: exercises.coding.v1.Submission submission = 11;
+     */
+    value: Submission;
+    case: "submission";
+  } | { case: undefined; value?: undefined };
 };
 
 /**
- * Describes the message exercises.progress.v1.PracticeRound.
- * Use `create(PracticeRoundSchema)` to create a new message.
+ * Describes the message exercises.progress.v1.Log.
+ * Use `create(LogSchema)` to create a new message.
  */
-export const PracticeRoundSchema: GenMessage<PracticeRound> = /*@__PURE__*/
+export const LogSchema: GenMessage<Log> = /*@__PURE__*/
   messageDesc(file_exercises_progress_v1_progress, 2);
 
 /**
- * @generated from enum exercises.progress.v1.LogOutcome
+ * The attempt is over, so the summary shows. Always an attempt's last log.
+ *
+ * @generated from message exercises.progress.v1.Finished
  */
-export const LogOutcome = {
+export type Finished = Message<"exercises.progress.v1.Finished"> & {
+};
+
+/**
+ * Describes the message exercises.progress.v1.Finished.
+ * Use `create(FinishedSchema)` to create a new message.
+ */
+export const FinishedSchema: GenMessage<Finished> = /*@__PURE__*/
+  messageDesc(file_exercises_progress_v1_progress, 3);
+
+/**
+ * @generated from enum exercises.progress.v1.Result
+ */
+export const Result = {
   /**
-   * @generated from enum value: LOG_OUTCOME_UNSPECIFIED = 0;
+   * @generated from enum value: RESULT_UNSPECIFIED = 0;
    */
   UNSPECIFIED: 0,
 
   /**
-   * @generated from enum value: LOG_OUTCOME_CORRECT = 1;
-   */
-  CORRECT: 1,
-
-  /**
-   * @generated from enum value: LOG_OUTCOME_MISTAKE = 2;
-   */
-  MISTAKE: 2,
-
-  /**
-   * @generated from enum value: LOG_OUTCOME_PASS = 3;
-   */
-  PASS: 3,
-
-  /**
-   * @generated from enum value: LOG_OUTCOME_VIEWED = 4;
-   */
-  VIEWED: 4,
-
-  /**
-   * @generated from enum value: LOG_OUTCOME_READ = 5;
-   */
-  READ: 5,
-
-  /**
-   * @generated from enum value: LOG_OUTCOME_UNREAD = 6;
-   */
-  UNREAD: 6,
-
-  /**
-   * @generated from enum value: LOG_OUTCOME_LISTENED = 7;
-   */
-  LISTENED: 7,
-
-  /**
-   * A book: the place the learner read up to (id: the page and chapter as text).
+   * Right. Left out of the log that a learner copies for their tutor.
    *
-   * @generated from enum value: LOG_OUTCOME_REACHED = 8;
+   * @generated from enum value: RESULT_SUCCESS = 1;
    */
-  REACHED: 8,
+  SUCCESS: 1,
 
   /**
-   * The learner started the round again.
-   *
-   * @generated from enum value: LOG_OUTCOME_RESTART = 9;
+   * @generated from enum value: RESULT_FAIL = 2;
    */
-  RESTART: 9,
+  FAIL: 2,
+
+  /**
+   * The learner didn't know, or left a gap empty.
+   *
+   * @generated from enum value: RESULT_MISSED = 3;
+   */
+  MISSED: 3,
+
+  /**
+   * Right as well, but work that a tutor should read, so the copied log has it.
+   *
+   * @generated from enum value: RESULT_SUBMITTED = 4;
+   */
+  SUBMITTED: 4,
+
+  /**
+   * Work in progress, to continue from. Left out of the copied log.
+   *
+   * @generated from enum value: RESULT_DRAFT = 5;
+   */
+  DRAFT: 5,
 } as const;
 
 /**
- * @generated from enum exercises.progress.v1.LogOutcome
+ * @generated from enum exercises.progress.v1.Result
  */
-export type LogOutcome = (typeof LogOutcome)[keyof typeof LogOutcome] | UnknownEnum;
+export type Result = (typeof Result)[keyof typeof Result] | UnknownEnum;
 
 /**
- * Describes the enum exercises.progress.v1.LogOutcome.
+ * Describes the enum exercises.progress.v1.Result.
  */
-export const LogOutcomeSchema: GenEnum<LogOutcome> = /*@__PURE__*/
+export const ResultSchema: GenEnum<Result> = /*@__PURE__*/
   enumDesc(file_exercises_progress_v1_progress, 0);
 

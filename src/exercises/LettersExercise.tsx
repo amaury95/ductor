@@ -6,43 +6,32 @@ import { ChevronLeft, ChevronRight } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import { appendLog, logEntry } from "./log";
+import { latest, type NewLog } from "./progress";
 import { useProgress } from "./useProgress";
 
-import { LettersProgressSchema } from "@/gen/exercises/study/v1/letters_progress_pb";
-import { LogOutcome } from "@/gen/exercises/progress/v1/progress_pb";
-import LoadingBody from "@/components/LoadingBody";
-import CopyLog from "@/components/practice/CopyLog";
-import NextButton from "@/components/practice/NextButton";
+import SeeResults from "@/components/practice/SeeResults";
 
 /** Learn an alphabet: one letter in detail, with every letter below to jump to. */
 export default function LettersExercise({ content }: ExerciseProps<Letters>) {
   const { letters } = content;
-  const progress = useProgress(LettersProgressSchema);
+  const { logs, add } = useProgress();
+  const last = latest(logs, "letterViewed")?.letter;
   // The last letter opened, or the first one (also if the content no longer has it)
   const index = Math.max(
-    letters.findIndex((letter) => letter.upper === progress.value.lastLetter),
+    letters.findIndex((letter) => letter.upper === last),
     0,
   );
   const letter = letters[index];
 
+  const viewed = (letter: string): NewLog => ({
+    data: { case: "letterViewed", value: { letter } },
+  });
   const open = (i: number) => {
     if (i === index) return;
-    progress.update((current) => {
-      current.lastLetter = letters[i].upper;
-      // The first letter was shown on arrival, without being opened
-      current.log = appendLog(
-        current.log,
-        ...(current.log.length
-          ? []
-          : [logEntry(LogOutcome.VIEWED, letter.upper)]),
-        logEntry(LogOutcome.VIEWED, letters[i].upper),
-      );
-    });
+    // The first letter was shown on arrival, without being opened
+    if (!last) add(viewed(letter.upper));
+    add(viewed(letters[i].upper));
   };
-
-  // Wait for the saved letter so the first one doesn't flash before it
-  if (progress.status === "loading") return <LoadingBody />;
 
   return (
     <>
@@ -91,24 +80,6 @@ export default function LettersExercise({ content }: ExerciseProps<Letters>) {
               </li>
             ))}
           </ol>
-
-          {index === letters.length - 1 && (
-            <div className="flex flex-wrap justify-center gap-3">
-              <CopyLog
-                describe={(id) => {
-                  const logged = letters.find((item) => item.upper === id);
-
-                  return (
-                    logged && {
-                      prompt: `${logged.upper}${logged.lower} (${logged.name})`,
-                    }
-                  );
-                }}
-                entries={progress.value.log}
-              />
-              <NextButton />
-            </div>
-          )}
         </div>
       </Layout.Body>
 
@@ -126,13 +97,14 @@ export default function LettersExercise({ content }: ExerciseProps<Letters>) {
           <span className="flex-1 text-center text-sm text-muted tabular-nums">
             {index + 1} / {letters.length}
           </span>
-          <Button
-            isDisabled={index === letters.length - 1}
-            onPress={() => open(index + 1)}
-          >
-            Next
-            <ChevronRight />
-          </Button>
+          {index === letters.length - 1 ? (
+            <SeeResults />
+          ) : (
+            <Button onPress={() => open(index + 1)}>
+              Next
+              <ChevronRight />
+            </Button>
+          )}
         </div>
       </Layout.Footer>
     </>

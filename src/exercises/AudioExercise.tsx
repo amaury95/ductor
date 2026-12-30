@@ -7,26 +7,20 @@ import {
   ArrowDownToLine,
   ArrowRotateLeftNumber5,
   ArrowRotateRightNumber5,
-  CircleCheckFill,
   Headphones,
   PauseFill,
   PlayFill,
   TrashBin,
 } from "@gravity-ui/icons";
 import { AlertDialog, Button, ProgressBar, Slider } from "@heroui/react";
-import { timestampDate, timestampNow } from "@bufbuild/protobuf/wkt";
 import { useDownload } from "@amauryuh/data";
 import { Layout } from "@amauryuh/ui";
 import { useParams } from "react-router-dom";
 
-import { appendLog, logEntry } from "./log";
+import { latest } from "./progress";
 import { useProgress } from "./useProgress";
 
-import { AudioProgressSchema } from "@/gen/exercises/study/v1/audio_progress_pb";
-import { LogOutcome } from "@/gen/exercises/progress/v1/progress_pb";
 import LoadingBody from "@/components/LoadingBody";
-import CopyLog from "@/components/practice/CopyLog";
-import NextButton from "@/components/practice/NextButton";
 import { practiceCard } from "@/components/practice/practiceCard";
 import { mediaUrl } from "@/content/storage";
 import { findExercise } from "@/data/course";
@@ -35,10 +29,6 @@ const skipSeconds = 5;
 
 /** How often the place is saved during playback. */
 const saveEveryMs = 5000;
-
-const finishedDate = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-});
 
 /** A time as m:ss, or h:mm:ss for long recordings. */
 export function formatClock(seconds: number) {
@@ -361,45 +351,31 @@ export default function AudioExercise({
   content,
 }: ExerciseProps<AudioContent>) {
   const { audio, intro } = content;
-  const progress = useProgress(AudioProgressSchema);
+  const { logs, add, finish } = useProgress();
+  const place = latest(logs, "audioPlace");
   const file = useDownload<Audio>(mediaUrl(audio));
   const title = findExercise(useParams()["*"] ?? "")?.exercise.title;
-  const finishedAt = progress.value.finishedAt;
   // The store keeps a removed file in memory, so its data doesn't go away by itself
   const [removed, setRemoved] = useState(false);
   const media = removed ? undefined : file.data;
 
-  const finish = () =>
-    progress.update((current) => {
-      current.position = undefined;
-      current.playing = false;
-      current.finishedAt = timestampNow();
-      current.log = appendLog(current.log, logEntry(LogOutcome.LISTENED));
-    });
-
-  if (progress.status === "loading" || !file.checked) return <LoadingBody />;
+  if (!file.checked) return <LoadingBody />;
 
   return (
     <Layout.Body className="flex-col">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-2 pb-10 sm:px-8 md:pt-6">
-        {progress.status === "error" && (
-          <p className="rounded-xl bg-default px-4 py-3 text-sm" role="alert">
-            Progress could not be loaded, so your place may not be saved.
-          </p>
-        )}
         {intro && <p className="px-1 text-sm text-muted">{intro}</p>}
 
         {media ? (
           <Player
             media={media}
-            savedPosition={progress.value.position}
-            title={title ?? progress.storeKey}
-            wasPlaying={progress.value.playing}
+            savedPosition={place?.position}
+            title={title ?? "Recording"}
+            wasPlaying={place?.playing}
             onFinish={finish}
             onPosition={(position, playing) =>
-              progress.update((current) => {
-                current.position = position;
-                current.playing = playing;
+              add({
+                data: { case: "audioPlace", value: { position, playing } },
               })
             }
             onRemove={() => {
@@ -415,22 +391,6 @@ export default function AudioExercise({
               file.download();
             }}
           />
-        )}
-
-        {finishedAt && (
-          <section
-            aria-live="polite"
-            className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-surface-secondary px-6 py-5 sm:flex-row sm:items-center"
-          >
-            <p className="flex items-center gap-2 font-semibold">
-              <CircleCheckFill aria-hidden className="size-5 text-success" />
-              Listened on {finishedDate.format(timestampDate(finishedAt))}
-            </p>
-            <div className="flex flex-wrap gap-2 sm:justify-end">
-              <CopyLog entries={progress.value.log} variant="ghost" />
-              <NextButton />
-            </div>
-          </section>
         )}
       </div>
     </Layout.Body>
