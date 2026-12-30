@@ -1,6 +1,6 @@
 # Concept cards
 
-The learner recalls an idea, may write it down, reveals the answer and grades themselves. A card leaves after two right answers with others in between. For rules, definitions and key ideas, and for a first look at new words.
+The learner recalls an idea, may write it down, turns the card over to see the answer and grades themselves. A card leaves after two right answers with others in between. For rules, definitions and key ideas, and for a first look at new words.
 
 ```bash
 node .agents/skills/tutoring/scripts/add-concept-cards.mjs es/beginner/food/cards-1 --title "Key ideas" <<'JSON'
@@ -25,6 +25,7 @@ JSON
 | `prompt` | The cue, as a question |
 | `answer` | The idea, in one or two sentences |
 | `example`, `source` | Optional. A concrete example, and where the idea comes from |
+| `image` | Optional. A picture shown with the prompt: see [Pictures](../exercises.md#pictures) |
 
 **For new words,** `prompt` is the word in the learner's language, `answer` the word exactly as later typing exercises expect it, and `example` a short sentence. The tracker then links the card to those exercises.
 

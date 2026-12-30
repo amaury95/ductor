@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file exercises/self_check/v1/concept_cards.proto.
  */
 export const file_exercises_self_check_v1_concept_cards: GenFile = /*@__PURE__*/
-  fileDesc("CitleGVyY2lzZXMvc2VsZl9jaGVjay92MS9jb25jZXB0X2NhcmRzLnByb3RvEhdleGVyY2lzZXMuc2VsZl9jaGVjay52MSJhCgxDb25jZXB0Q2FyZHMSEgoFaW50cm8YASABKAlIAIgBARIzCgVjYXJkcxgCIAMoCzIkLmV4ZXJjaXNlcy5zZWxmX2NoZWNrLnYxLkNvbmNlcHRDYXJkQggKBl9pbnRybyJ7CgtDb25jZXB0Q2FyZBIKCgJpZBgBIAEoCRIOCgZwcm9tcHQYAiABKAkSDgoGYW5zd2VyGAMgASgJEhQKB2V4YW1wbGUYBCABKAlIAIgBARITCgZzb3VyY2UYBSABKAlIAYgBAUIKCghfZXhhbXBsZUIJCgdfc291cmNlYgZwcm90bzM");
+  fileDesc("CitleGVyY2lzZXMvc2VsZl9jaGVjay92MS9jb25jZXB0X2NhcmRzLnByb3RvEhdleGVyY2lzZXMuc2VsZl9jaGVjay52MSJhCgxDb25jZXB0Q2FyZHMSEgoFaW50cm8YASABKAlIAIgBARIzCgVjYXJkcxgCIAMoCzIkLmV4ZXJjaXNlcy5zZWxmX2NoZWNrLnYxLkNvbmNlcHRDYXJkQggKBl9pbnRybyKZAQoLQ29uY2VwdENhcmQSCgoCaWQYASABKAkSDgoGcHJvbXB0GAIgASgJEg4KBmFuc3dlchgDIAEoCRIUCgdleGFtcGxlGAQgASgJSACIAQESEwoGc291cmNlGAUgASgJSAGIAQESEgoFaW1hZ2UYBiABKAlIAogBAUIKCghfZXhhbXBsZUIJCgdfc291cmNlQggKBl9pbWFnZWIGcHJvdG8z");
 
 /**
  * Recall an idea from memory, reveal it and grade yourself.
@@ -70,6 +70,13 @@ export type ConceptCard = Message<"exercises.self_check.v1.ConceptCard"> & {
    * @generated from field: optional string source = 5;
    */
   source?: string | undefined;
+
+  /**
+   * Address of a picture on Wikimedia Commons, shown with the prompt.
+   *
+   * @generated from field: optional string image = 6;
+   */
+  image?: string | undefined;
 };
 
 /**

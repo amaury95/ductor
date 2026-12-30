@@ -39,6 +39,7 @@ Using the app connects your browser to these providers, which receive technical 
 
 - **GitHub Pages** hosts the app. See the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - **Google** provides the fonts, which load when you open the app. See the [Google Privacy Policy](https://policies.google.com/privacy).
+- **Wikimedia** provides the pictures on some exercise cards, which load when a card is shown. See the [Wikimedia Foundation Privacy Policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy).
 
 These providers may process data in countries outside your own, including the United States.
 
@@ -56,7 +57,7 @@ Earlier versions could back up your progress to a hidden app folder in your Goog
 
 If you are in the EU, the UK or another place with similar laws, you have the right to access, correct, delete, restrict or export your personal data, and to object to its processing. You can also complain to your data protection authority.
 
-The legal basis for using your data is providing the service you asked for (GDPR Art. 6(1)(b)). Technical data sent to the hosting and font providers is based on the legitimate interest in delivering the app (Art. 6(1)(f)).
+The legal basis for using your data is providing the service you asked for (GDPR Art. 6(1)(b)). Technical data sent to the hosting, font and picture providers is based on the legitimate interest in delivering the app (Art. 6(1)(f)).
 
 Because your data is stored on your device, you can exercise most of these rights directly using the steps above. You can also write to the address at the top of this page.
 

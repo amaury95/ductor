@@ -17,4 +17,6 @@ message ConceptCard {
   // A concrete line or behaviour that shows the idea.
   optional string example = 4;
   optional string source = 5;
+  // Address of a picture on Wikimedia Commons, shown with the prompt.
+  optional string image = 6;
 }

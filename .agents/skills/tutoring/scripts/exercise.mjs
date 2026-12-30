@@ -335,6 +335,15 @@ export const addExercise = (type, { input = "json", build }) =>
       !blank,
       `"${blank?.[1]}" is empty. Leave optional fields out instead.`,
     );
+    for (const [, image] of JSON.stringify(message).matchAll(
+      /"image":"(.*?)"/g,
+    ))
+      check(
+        /^https:\/\/\w+\.wikimedia\.org\/wikipedia\/commons\/[^?"\s]+\.(jpe?g|png|webp|gif|svg)$/i.test(
+          image,
+        ),
+        `"${image}" isn't the address of a picture on Wikimedia Commons, without "?…". See Pictures in exercises.md.`,
+      );
     // Unknown fields and wrong types fail here
     const json = toJson(
       AssignmentSchema,

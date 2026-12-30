@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file exercises/typing/v1/typing.proto.
  */
 export const file_exercises_typing_v1_typing: GenFile = /*@__PURE__*/
-  fileDesc("CiBleGVyY2lzZXMvdHlwaW5nL3YxL3R5cGluZy5wcm90bxITZXhlcmNpc2VzLnR5cGluZy52MSJ2CgZUeXBpbmcSEAoIbGFuZ3VhZ2UYASABKAkSGQoMaW5zdHJ1Y3Rpb25zGAIgASgJSACIAQESLgoFaXRlbXMYAyADKAsyHy5leGVyY2lzZXMudHlwaW5nLnYxLlR5cGluZ0l0ZW1CDwoNX2luc3RydWN0aW9ucyJxCgpUeXBpbmdJdGVtEgoKAmlkGAEgASgJEg4KBnByb21wdBgCIAEoCRIPCgdhbnN3ZXJzGAMgAygJEhEKBGhpbnQYBCABKAlIAIgBARIRCgRub3RlGAUgASgJSAGIAQFCBwoFX2hpbnRCBwoFX25vdGViBnByb3RvMw");
+  fileDesc("CiBleGVyY2lzZXMvdHlwaW5nL3YxL3R5cGluZy5wcm90bxITZXhlcmNpc2VzLnR5cGluZy52MSJ2CgZUeXBpbmcSEAoIbGFuZ3VhZ2UYASABKAkSGQoMaW5zdHJ1Y3Rpb25zGAIgASgJSACIAQESLgoFaXRlbXMYAyADKAsyHy5leGVyY2lzZXMudHlwaW5nLnYxLlR5cGluZ0l0ZW1CDwoNX2luc3RydWN0aW9ucyKPAQoKVHlwaW5nSXRlbRIKCgJpZBgBIAEoCRIOCgZwcm9tcHQYAiABKAkSDwoHYW5zd2VycxgDIAMoCRIRCgRoaW50GAQgASgJSACIAQESEQoEbm90ZRgFIAEoCUgBiAEBEhIKBWltYWdlGAYgASgJSAKIAQFCBwoFX2hpbnRCBwoFX25vdGVCCAoGX2ltYWdlYgZwcm90bzM");
 
 /**
  * Type the answer to each prompt from memory.
@@ -83,6 +83,13 @@ export type TypingItem = Message<"exercises.typing.v1.TypingItem"> & {
    * @generated from field: optional string note = 5;
    */
   note?: string | undefined;
+
+  /**
+   * Address of a picture on Wikimedia Commons, shown with the prompt.
+   *
+   * @generated from field: optional string image = 6;
+   */
+  image?: string | undefined;
 };
 
 /**

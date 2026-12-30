@@ -23,4 +23,6 @@ message TypingItem {
   // Shown after an attempt, in the answers' language: an example, a sentence
   // pattern or a worked solution.
   optional string note = 5;
+  // Address of a picture on Wikimedia Commons, shown with the prompt.
+  optional string image = 6;
 }

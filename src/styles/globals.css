@@ -15,6 +15,15 @@
   --color-masculine: var(--gender-masculine);
   --color-feminine: var(--gender-feminine);
   --color-neuter: var(--gender-neuter);
+
+  /* Ends at the element's own rotation */
+  --animate-flip: flip 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+  @keyframes flip {
+    from {
+      transform: rotateY(0deg);
+    }
+  }
 }
 
 /*

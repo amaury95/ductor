@@ -21,10 +21,10 @@ import { TypingProgressSchema } from "@/gen/exercises/typing/v1/typing_progress_
 import LoadingBody from "@/components/LoadingBody";
 import AnswerComparison from "@/components/practice/AnswerComparison";
 import AttemptFooter from "@/components/practice/AttemptFooter";
+import FlipCard from "@/components/practice/FlipCard";
 import { en as labels } from "@/components/practice/labels";
 import LetterKeys from "@/components/practice/LetterKeys";
 import OutcomeHeading from "@/components/practice/OutcomeHeading";
-import { practiceCard } from "@/components/practice/practiceCard";
 import PracticeProgress from "@/components/practice/PracticeProgress";
 import RoundComplete from "@/components/practice/RoundComplete";
 
@@ -160,23 +160,13 @@ export default function TypingExercise({ content }: ExerciseProps<Typing>) {
           <p className="px-1 text-sm text-muted">{instructions}</p>
         )}
 
-        <article className={practiceCard({ outcome: reveal?.outcome })}>
-          {item.hint && (
-            <span className="mb-5 inline-block rounded-full bg-default px-3 py-1.5 text-xs font-semibold">
-              {item.hint}
-            </span>
-          )}
-          <h2 className="text-2xl leading-snug font-semibold tracking-tight text-balance sm:text-3xl">
-            {item.prompt}
-          </h2>
-
-          <div className="mt-6 border-t border-separator pt-6">
-            {reveal ? (
-              <div
-                aria-atomic="true"
-                aria-live="polite"
-                className="flex flex-col gap-6"
-              >
+        <FlipCard
+          back={
+            reveal && (
+              <>
+                <h2 className="border-b border-separator pb-4 text-muted">
+                  {item.prompt}
+                </h2>
                 <Feedback language={language} reveal={reveal} />
                 <AttemptFooter
                   comesBackIn={upcoming.indexOf(item.id)}
@@ -186,63 +176,77 @@ export default function TypingExercise({ content }: ExerciseProps<Typing>) {
                   labels={labels}
                   onContinue={next}
                 />
-              </div>
-            ) : (
-              <form className="flex flex-col gap-3" onSubmit={submit}>
-                <TextField
-                  fullWidth
-                  aria-label="Your answer"
+              </>
+            )
+          }
+          image={item.image}
+          outcome={reveal?.outcome}
+        >
+          {item.hint && (
+            <span className="mb-5 inline-block rounded-full bg-default px-3 py-1.5 text-xs font-semibold">
+              {item.hint}
+            </span>
+          )}
+          <h2 className="text-2xl leading-snug font-semibold tracking-tight text-balance sm:text-3xl">
+            {item.prompt}
+          </h2>
+
+          <form
+            className="mt-6 flex flex-col gap-3 border-t border-separator pt-6"
+            onSubmit={submit}
+          >
+            <TextField
+              fullWidth
+              aria-label="Your answer"
+              value={answer}
+              onChange={setAnswer}
+            >
+              <Label className="sr-only">Your answer</Label>
+              {/* Wraps long sentences, but an answer is one line: Enter checks it */}
+              <TextArea
+                ref={fieldRef}
+                autoCapitalize="none"
+                autoComplete="off"
+                autoCorrect="off"
+                className="field-sizing-content min-h-14 resize-none py-3 font-word text-xl"
+                enterKeyHint="go"
+                lang={language}
+                placeholder="Your answer"
+                rows={2}
+                spellCheck={false}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") submit(event);
+                }}
+              />
+            </TextField>
+            <div className="flex items-center justify-between gap-3">
+              {letters ? (
+                <LetterKeys
+                  fieldRef={fieldRef}
+                  labels={labels}
+                  letters={letters}
                   value={answer}
                   onChange={setAnswer}
-                >
-                  <Label className="sr-only">Your answer</Label>
-                  {/* Wraps long sentences, but an answer is one line: Enter checks it */}
-                  <TextArea
-                    ref={fieldRef}
-                    autoCapitalize="none"
-                    autoComplete="off"
-                    autoCorrect="off"
-                    className="field-sizing-content min-h-14 resize-none py-3 font-word text-xl"
-                    enterKeyHint="go"
-                    lang={language}
-                    placeholder="Your answer"
-                    rows={2}
-                    spellCheck={false}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") submit(event);
-                    }}
-                  />
-                </TextField>
-                <div className="flex items-center justify-between gap-3">
-                  {letters ? (
-                    <LetterKeys
-                      fieldRef={fieldRef}
-                      labels={labels}
-                      letters={letters}
-                      value={answer}
-                      onChange={setAnswer}
-                    />
-                  ) : (
-                    <span />
-                  )}
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onPress={() => grade("pass")}
-                  >
-                    {labels.pass}
-                  </Button>
-                </div>
-                <p className="text-xs text-muted">
-                  <span className="hidden sm:inline">
-                    Press <Kbd>Enter</Kbd> to check.{" "}
-                  </span>
-                  Spacing is flexible; capitalization and spelling are not.
-                </p>
-              </form>
-            )}
-          </div>
-        </article>
+                />
+              ) : (
+                <span />
+              )}
+              <Button
+                type="button"
+                variant="secondary"
+                onPress={() => grade("pass")}
+              >
+                {labels.pass}
+              </Button>
+            </div>
+            <p className="text-xs text-muted">
+              <span className="hidden sm:inline">
+                Press <Kbd>Enter</Kbd> to check.{" "}
+              </span>
+              Spacing is flexible; capitalization and spelling are not.
+            </p>
+          </form>
+        </FlipCard>
       </div>
     </Layout.Body>
   );

@@ -169,6 +169,12 @@ test("mistakes are stopped before anything is written", () => {
       typing(route, { items: [{ ...item, hint: "el pan" }] }),
       /gives the answer away/,
     ],
+    [
+      typing(route, {
+        items: [{ ...item, image: "https://en.wikipedia.org/wiki/Bread" }],
+      }),
+      /isn't the address of a picture/,
+    ],
     [typing(route, { items: [item] }, ""), /title/],
     [typing("es/beginner/x", { items: [item] }), /Give one route/],
     [

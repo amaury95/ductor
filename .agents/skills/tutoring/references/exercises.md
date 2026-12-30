@@ -66,6 +66,23 @@ Only the exercise the learner should do now gets a date. Leave the others blank.
 
 The course file, `content/<language>/COURSE.md`, adds the course's own rules. Where the two differ, it wins.
 
+## Pictures
+
+Typing items and concept cards take an optional `image`: the address of a picture on Wikimedia Commons, where everything is free to use. The app shows it above the prompt, and links to its author and licence on the back of the card. **Add one to each word you can photograph,** such as a thing, a place or an action. Leave it out for abstract words and grammar.
+
+1. List the pictures of a Wikipedia article about the word. Any language's Wikipedia works: change `en`.
+
+   ```bash
+   curl -sfG --retry 5 https://en.wikipedia.org/w/api.php --data-urlencode "titles=Breakfast" \
+     -d "action=query&redirects=1&generator=images&gimlimit=50&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&formatversion=2" \
+     | jq -r '.query.pages[].imageinfo[0].thumburl | split("?")[0] | select(contains("/commons/"))'
+   ```
+
+2. Download the likely ones to a temporary folder and **look at each before you use it.** The first picture of an article is often a special case, such as a museum piece.
+3. Use the address as it was printed.
+
+A good picture shows the one thing that is asked, large and in an everyday form. It has no text that gives the answer away. The prompt must still make sense without it, because the picture doesn't load offline.
+
 ## Publish
 
 ```bash
@@ -89,4 +106,4 @@ Never rename, move or delete a published exercise.
 
 ## The file format
 
-`{ "key": …, "<type>": { … } }`, as [assignment.proto](../../../../proto/assignment/v1/assignment.proto) defines it. Older files have `kind` and `data` instead. The app and the progress tracker read both, so leave those as they are.
+`{ "key": …, "<type>": { … } }`, as [assignment.proto](../../../../proto/assignment/v1/assignment.proto) defines it.

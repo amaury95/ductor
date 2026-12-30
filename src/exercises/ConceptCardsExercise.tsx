@@ -20,8 +20,8 @@ import {
 import { ConceptCardsProgressSchema } from "@/gen/exercises/self_check/v1/concept_cards_progress_pb";
 import LoadingBody from "@/components/LoadingBody";
 import AttemptFooter from "@/components/practice/AttemptFooter";
+import FlipCard from "@/components/practice/FlipCard";
 import { en as labels } from "@/components/practice/labels";
-import { practiceCard } from "@/components/practice/practiceCard";
 import PracticeProgress from "@/components/practice/PracticeProgress";
 import RoundComplete from "@/components/practice/RoundComplete";
 
@@ -122,59 +122,13 @@ export default function ConceptCardsExercise({
         )}
         {intro && <p className="px-1 text-sm text-muted">{intro}</p>}
 
-        <article className={practiceCard({ outcome: reveal?.outcome })}>
-          <h2 className="text-xl leading-relaxed font-semibold text-balance sm:text-2xl">
-            {card.prompt}
-          </h2>
-
-          <div className="mt-6 border-t border-separator pt-5">
-            {!reveal ? (
-              <form
-                className="flex flex-col gap-3"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (current) setReveal({ card: current, note: note.trim() });
-                }}
-              >
-                <TextField
-                  fullWidth
-                  aria-label="Your recall"
-                  value={note}
-                  onChange={setNote}
-                >
-                  <Label className="sr-only">Your recall</Label>
-                  <TextArea
-                    className="min-h-20 resize-none leading-relaxed"
-                    placeholder="Recall it in a few words (optional, but it sticks better)"
-                    rows={2}
-                  />
-                </TextField>
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs text-muted">
-                    Try to recall before revealing.
-                  </p>
-                  <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onPress={() => {
-                        if (!current) return;
-                        practice.record(current.id, "pass");
-                        setReveal({ card: current, note: "", outcome: "pass" });
-                      }}
-                    >
-                      {labels.pass}
-                    </Button>
-                    <Button type="submit">Reveal</Button>
-                  </div>
-                </div>
-              </form>
-            ) : (
-              <div
-                aria-atomic="true"
-                aria-live="polite"
-                className="flex flex-col gap-4"
-              >
+        <FlipCard
+          back={
+            reveal && (
+              <>
+                <h2 className="border-b border-separator pb-4 text-muted">
+                  {card.prompt}
+                </h2>
                 {reveal.note && (
                   <div>
                     <p className="text-xs font-semibold tracking-wide text-muted uppercase">
@@ -230,10 +184,57 @@ export default function ConceptCardsExercise({
                     }}
                   />
                 )}
+              </>
+            )
+          }
+          image={card.image}
+          outcome={reveal?.outcome}
+        >
+          <h2 className="text-xl leading-relaxed font-semibold text-balance sm:text-2xl">
+            {card.prompt}
+          </h2>
+
+          <form
+            className="mt-6 flex flex-col gap-3 border-t border-separator pt-5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (current) setReveal({ card: current, note: note.trim() });
+            }}
+          >
+            <TextField
+              fullWidth
+              aria-label="Your recall"
+              value={note}
+              onChange={setNote}
+            >
+              <Label className="sr-only">Your recall</Label>
+              <TextArea
+                className="min-h-20 resize-none leading-relaxed"
+                placeholder="Recall it in a few words (optional, but it sticks better)"
+                rows={2}
+              />
+            </TextField>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs text-muted">
+                Try to recall before revealing.
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onPress={() => {
+                    if (!current) return;
+                    practice.record(current.id, "pass");
+                    setReveal({ card: current, note: "", outcome: "pass" });
+                  }}
+                >
+                  {labels.pass}
+                </Button>
+                <Button type="submit">Reveal</Button>
               </div>
-            )}
-          </div>
-        </article>
+            </div>
+          </form>
+        </FlipCard>
       </div>
     </Layout.Body>
   );
