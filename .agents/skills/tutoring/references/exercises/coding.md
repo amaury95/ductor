@@ -19,7 +19,7 @@ JSON
 
 | Field | Meaning |
 |---|---|
-| `problem` | Markdown: the task, the input with its limits, the output and an example |
+| `problem` | Markdown: the task, the input with its limits, the output and an example. [Formulas](explanation.md) work too, with every backslash doubled in JSON |
 | `starter` | Optional. The code the editor starts with, such as reading the input |
 | `solution` | Your own correct solution. The script runs it on every test and **doesn't store it**. Needs `python3` |
 | `timeLimitMs` | Optional time limit for each test, 5000 if left out |

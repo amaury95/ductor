@@ -5,7 +5,8 @@ package exercises.study.v1;
 // A lesson to read.
 message Explanation {
   // The whole lesson in GitHub-flavored Markdown. `Inline code` marks words in
-  // the language being learned.
+  // the language being learned; in English it is code. It can have code blocks,
+  // and formulas between dollar signs.
   string markdown = 1;
   // BCP 47 code of the language being learned, e.g. "de".
   string language = 2;

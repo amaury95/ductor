@@ -20,7 +20,8 @@ export const file_exercises_study_v1_explanation: GenFile = /*@__PURE__*/
 export type Explanation = Message<"exercises.study.v1.Explanation"> & {
   /**
    * The whole lesson in GitHub-flavored Markdown. `Inline code` marks words in
-   * the language being learned.
+   * the language being learned; in English it is code. It can have code blocks,
+   * and formulas between dollar signs.
    *
    * @generated from field: string markdown = 1;
    */

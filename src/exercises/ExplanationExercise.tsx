@@ -4,11 +4,9 @@ import type { Explanation } from "@/gen/exercises/study/v1/explanation_pb";
 import { Check } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 import { useProgress } from "@/hooks/useProgress";
-import { markdownComponents } from "@/components/markdownComponents";
+import MarkdownText from "@/components/MarkdownText";
 
 /** Theory to read: a Markdown lesson, with "Mark as read" at the end to track it. */
 export default function ExplanationExercise({
@@ -20,12 +18,9 @@ export default function ExplanationExercise({
     <Layout.Body className="flex-col">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-10 px-4 pt-2 pb-12 sm:px-8 md:pt-6">
         <article className="flex flex-col gap-4 text-[1.0625rem]">
-          <Markdown
-            components={markdownComponents(content.language)}
-            remarkPlugins={[remarkGfm]}
-          >
+          <MarkdownText language={content.language}>
             {content.markdown}
-          </Markdown>
+          </MarkdownText>
         </article>
 
         <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-surface-secondary px-6 py-5 sm:flex-row sm:items-center">

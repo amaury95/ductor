@@ -4,6 +4,7 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { toJson } from "@bufbuild/protobuf";
+import katex from "katex";
 
 import { readAssignment } from "../utils/assignment.ts";
 import { AssignmentSchema } from "../gen/assignment/v1/assignment_pb.ts";
@@ -77,4 +78,22 @@ test("the test course has an exercise of every type", () => {
     [...new Set(files.map((file) => readAssignment(file).content.case))].sort(),
     AssignmentSchema.oneofs[0].fields.map((field) => field.localName).sort(),
   );
+});
+
+test("every formula can be shown", () => {
+  const texts = [
+    ...contents("explanation").map(({ path, markdown }) => [path, markdown]),
+    ...contents("coding").map(({ path, problem }) => [path, problem]),
+  ];
+
+  for (const [path, text] of texts) {
+    // Dollar signs in code, or after a backslash, aren't formulas
+    const prose = text.replace(/```[^]*?```|`[^`]*`|\\\$/g, "");
+
+    assert.equal((prose.match(/\$/g) ?? []).length % 2, 0, `${path}: odd $`);
+    for (const [, block, inline] of prose.matchAll(
+      /\$\$([^]+?)\$\$|\$([^$]+)\$/g,
+    ))
+      assert.doesNotThrow(() => katex.renderToString(block ?? inline), path);
+  }
 });

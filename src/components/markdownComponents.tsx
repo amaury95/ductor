@@ -1,6 +1,14 @@
 import type { Components } from "react-markdown";
 
-/** Markdown elements in the app's type styles; `code` is a word in the language, not code. */
+import { lazy, Suspense } from "react";
+
+// Loaded only for texts with Python: the code editor is large
+const PythonBlock = lazy(() => import("@/components/coding/PythonBlock"));
+
+/**
+ * Markdown elements in the app's type styles. Inline `code` is a word in the language being learned,
+ * except in English, the language of the explanations: there it is code.
+ */
 export function markdownComponents(language: string): Components {
   return {
     h1: ({ children }) => (
@@ -38,11 +46,37 @@ export function markdownComponents(language: string): Components {
         {children}
       </blockquote>
     ),
-    code: ({ children }) => (
-      <span className="font-word text-[1.05em] font-medium" lang={language}>
-        {children}
-      </span>
-    ),
+    pre: ({ node }) => {
+      const block = node?.children[0];
+
+      if (block?.type !== "element") return null;
+      const text = block.children[0];
+      const code = text?.type === "text" ? text.value.trimEnd() : "";
+      const plain = (
+        <pre className="overflow-x-auto rounded-xl bg-surface-secondary px-4 py-3 font-mono text-sm">
+          {code}
+        </pre>
+      );
+
+      if (!String(block.properties.className).includes("language-python"))
+        return plain;
+
+      return (
+        <Suspense fallback={plain}>
+          <PythonBlock code={code} />
+        </Suspense>
+      );
+    },
+    code: ({ children }) =>
+      language === "en" ? (
+        <code className="rounded bg-surface-secondary px-1 py-0.5 font-mono text-[0.9em]">
+          {children}
+        </code>
+      ) : (
+        <span className="font-word text-[1.05em] font-medium" lang={language}>
+          {children}
+        </span>
+      ),
     hr: () => <hr className="my-2 border-separator" />,
     table: ({ children }) => (
       <div className="overflow-x-auto rounded-2xl border border-separator">
