@@ -18,7 +18,6 @@ What all courses share. A course's own `COURSE.md` adds to it. Where the two dif
 | 3. **Explanation**, one or more | Understand the target | Explanation |
 
 - **What comes after these steps** is up to the course: its `COURSE.md` says how the learner applies the target until they've mastered it.
-- **Start a topic** by creating these steps together, and assign only the first.
 - **Misses in the overview aren't mistakes.** Judge them as `new`, and never repeat it because of its score. Gaps that show up in the first Recall exercise get another one.
 - **Overview cards** have the item in the learner's language as the prompt, the answer exactly as Recall expects it, and a short example.
 

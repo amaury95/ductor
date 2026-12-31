@@ -1,76 +1,51 @@
-# Creating exercises
+# Creating an exercise
 
-Each type has a script. It checks the exercise, writes `content/<route>.json` and adds it to the course in `src/data/courses/<language>.ts`. Never write these two by hand.
+Each type has a script. It checks the exercise, writes `content/<route>.json` and adds it to the end of its topic. If a check fails, it says what to fix and writes nothing.
 
-## Choose a type
+| Goal | Type and script |
+|---|---|
+| Produce a word, sentence or result | [typing](exercises/typing.md) |
+| Judge a situation, claim or meaning | [multiple-choice](exercises/multiple-choice.md) |
+| Choose the form that fits a text, with options for each gap | [gap-choice](exercises/gap-choice.md) |
+| Place words from one shared list in a text | [gap-bank](exercises/gap-bank.md) |
+| Solve a problem with a Python program | [coding](exercises/coding.md) |
+| Recall an idea and grade yourself | [concept-cards](exercises/concept-cards.md) |
+| Read a lesson | [explanation](exercises/explanation.md) |
+| Learn an alphabet | [letters](exercises/letters.md) |
+| Listen to a recording | [audio](exercises/audio.md) |
+| Read a book | [book](exercises/book.md) |
 
-| Goal | Type | Script |
-|---|---|---|
-| Produce a word, sentence or result | [typing](exercises/typing.md) | `add-typing.mjs` |
-| Judge a situation, claim or meaning | [multiple choice](exercises/multiple-choice.md) | `add-multiple-choice.mjs` |
-| Choose the form that fits a text, with options for each gap | [gap choice](exercises/gap-choice.md) | `add-gap-choice.mjs` |
-| Place words from one shared list in a text | [gap bank](exercises/gap-bank.md) | `add-gap-bank.mjs` |
-| Solve a problem with a Python program | [coding](exercises/coding.md) | `add-coding.mjs` |
-| Recall an idea and grade yourself | [concept cards](exercises/concept-cards.md) | `add-concept-cards.mjs` |
-| Read a lesson | [explanation](exercises/explanation.md) | `add-explanation.mjs` |
-| Learn an alphabet | [letters](exercises/letters.md) | `add-letters.mjs` |
-| Listen to a recording | [audio](exercises/audio.md) | `add-audio.mjs` |
-| Read a book | [book](exercises/book.md) | `add-book.mjs` |
-
-Read the type's guide before you write one: it has the fields, writing tips and an example. `--help` prints the same guide.
-
-If no type fits, don't build one. Use the closest, or ask the owner.
-
-## Run the script
+**Read the type's guide first:** it has the fields, writing tips and an example. If no type fits, use the closest or ask the owner.
 
 ```bash
-node .agents/skills/tutoring/scripts/add-<type>.mjs <language>/<level>/<topic>/<exercise> --title "…" [options] <<'JSON'
+node .agents/skills/tutoring/scripts/add-<type>.mjs <route> --title "…" <<'JSON'
 …
 JSON
 ```
 
-Quote `'JSON'` as shown, so the shell leaves the text alone.
-
 | Option | Use |
 |---|---|
-| `--title "…"` | The name in the sidebar. Required, except with `--replace` |
 | `--dry-run` | Check everything and print the result, without writing |
 | `--topic-title "…"` | Create the topic, if the course doesn't have it yet |
 | `--topic <id>` | Put it in another topic than the one in the route |
-| `--replace` | Overwrite an exercise that was never published. Keeps its key and title |
-| `--key <key>` | Progress is saved under the key, which is the route with dots. Set it only to carry progress over to a new route, or if the course file asks for its own keys |
-| `--language <code>` | The language of the texts, if it isn't the first part of the key |
-| `--file <path>`, `--intro "…"` | Audio and books only |
+| `--language <code>` | The language of the texts, if it isn't the first part of the route |
+| `--key <key>` | Where progress is saved: the route with dots, unless the course file asks for another |
+| `--replace` | Overwrite an exercise that was never published |
 
-A new exercise goes at the end of its topic, so add the exercises of a topic in teaching order. A new course or level needs the owner, and the [course-design skill](../../course-design/SKILL.md).
+## Writing rules
 
-If a check fails, the script says what to fix and writes nothing.
+- **Correct and unambiguous.** Check every answer yourself, and compute numbers with a script.
+- **Your own words.** Paraphrase sources and cite them ([how to search the books](books.md)). Use only media we have the rights to.
+- **Words as they should be learned:** nouns with their article, in the language's own script. Explain in the language the learner reads best.
+- **IDs are permanent,** because progress is saved under them. Use a meaningful one or leave it out, but never a number.
 
-## The next exercise
+## Order
 
-At the end of an exercise, **Next exercise** opens the one that follows in the course, also across topics. The last one of a course has no button.
-
-The order of the course decides that and nothing else: exercises hold no link to the next one.
-
-## The home page
-
-It opens the course with the latest date, at the first exercise the learner hasn't finished after the last one they have. So **the order of a course is the order in which it's done.** If the next exercise is one they already finished, the home page can't show it: give its link in your reply.
-
-Every exercise has a date and the scripts set it, so never write one yourself. A new exercise gets the time it was added, and `decide <course> --next <route>` gives the chosen one the current time, which brings its course to the home page.
-
-## Writing rules for every type
-
-- **Correct and unambiguous.** Check every answer yourself. Compute numbers with a script.
-- **Teach before testing,** and mix in weak and due skills from the course's brief.
-- **IDs are permanent:** progress is saved under them. Give an item a meaningful ID, or let the script make one. Never number them by position.
-- **Words as a learner should learn them:** nouns with their article, in the language's own script. Explanations are in the language the learner reads best.
-- **Original text.** Paraphrase sources and cite them. Publish only media we have the rights to.
-
-The course file, `content/<language>/COURSE.md`, adds the course's own rules. Where the two differ, it wins.
+Learners do a course in its order. **Next exercise** opens the one that follows. The home page opens the course you last added to or decided on, at the exercise after the last finished one. If your choice is one they already finished, only the link in your reply leads to it.
 
 ## Pictures
 
-Typing items and concept cards take an optional `image`: the address of a picture on Wikimedia Commons, where everything is free to use. The app shows it above the prompt, and links to its author and licence on the back of the card. **Add one to each word you can photograph,** such as a thing, a place or an action. Leave it out for abstract words and grammar.
+Typing items and concept cards take an optional `image`, the address of a picture on Wikimedia Commons. **Add one to each word you can photograph,** and leave it out for abstract words and grammar.
 
 1. List the pictures of a Wikipedia article about the word. Any language's Wikipedia works: change `en`.
 
@@ -79,33 +54,15 @@ Typing items and concept cards take an optional `image`: the address of a pictur
      -d "action=query&redirects=1&generator=images&gimlimit=50&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&formatversion=2" \
      | jq -r '.query.pages[].imageinfo[0].thumburl | split("?")[0] | select(contains("/commons/"))'
    ```
-
-2. Download the likely ones to a temporary folder and **look at each before you use it.** The first picture of an article is often a special case, such as a museum piece.
+2. Download the likely ones to a temporary folder and **look at each before you use it.**
 3. Use the address as it was printed.
 
-A good picture shows the one thing that is asked, large and in an everyday form. It has no text that gives the answer away. The prompt must still make sense without it, because the picture doesn't load offline.
+A good picture shows the one thing that is asked, large and in an everyday form, without text that gives the answer away. The prompt must make sense without it, because pictures don't load offline.
 
-## Publish
+## Publishing
 
-```bash
-node .agents/skills/tutoring/scripts/publish.mjs
-```
-
-It runs the content tests, encrypts the content, builds and deploys, and stops at the first failure. Deploying puts the whole app live, so it refuses when the app has uncommitted changes: then ask the owner, and don't commit them yourself.
-
-- The deployed content is `public/content`, an encrypted copy. Never edit it by hand.
-- Don't open the live site to check it.
-- To try an exercise first, run `node .agents/skills/tutoring/scripts/publish.mjs --no-deploy`, then `npm run preview`.
+`publish.mjs` checks the content, encrypts it, builds the app and deploys it. It refuses when the app itself has uncommitted changes: then ask the owner. You don't need to check the live site. To try an exercise first, run it with `--no-deploy`, then `npm run preview`.
 
 ## Changing a published exercise
 
-Each device downloads an exercise once and keeps it, so **learners never receive edits**. Add the new version under a new route, such as `typing-1b`, and keep the old file and course entry:
-
-- **Same `--key`** if the learner's progress should carry over.
-- **No `--key`** if the old progress no longer makes sense.
-
-Never rename, move or delete a published exercise.
-
-## The file format
-
-`{ "key": …, "<type>": { … } }`, as [assignment.proto](../../../../proto/assignment/v1/assignment.proto) defines it.
+Each device downloads an exercise once and keeps it. So add the new version under a new route, such as `typing-1b`, and keep the old file and course entry. Give it the old `--key` if the learner's progress should carry over.

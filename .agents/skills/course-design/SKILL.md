@@ -18,7 +18,7 @@ A course is planned here once, then taught with the [tutoring skill](../tutoring
 
    It adds them to the app and creates `content/<course>/COURSE.md` and `content/<course>/<level>/CONTENT.md` from the [templates](assets/). It never overwrites a file. `--name` is only needed for a new course. `--code` sets a short label for the level, if its id is long.
 5. **Fill in both files,** replacing every `…`. Detail the first level fully. Later levels can wait until the learner gets close: until then, `COURSE.md` lists only their goals.
-6. **Hand over to tutoring.** Run `node .agents/skills/tutoring/scripts/progress.mjs init --lang <course>`, then create only the first topic's starting exercises.
+6. **Hand over to tutoring.** Run `node .agents/skills/tutoring/scripts/progress.mjs init --lang <course>`, then create only the first exercise.
 
 ## Names
 
