@@ -56,10 +56,8 @@ Do all of this in the same turn.
    ```
    For a program, [Read a submission](references/exercises/coding.md#read-a-submission) says what to look at.
 3. **Read the brief and the course's files,** and see which exercises of the course are still to do. Choose exactly one as the next (see [Decide](#decide)). If one that exists fits, use it.
-4. **Judge whether the course needs new exercises.** No fixed number is right: often it's none.
-   - **Add** when no exercise that's left fits as the next one, when the log shows a problem that none of them covers, or when the learner would soon run out.
-   - **Don't add** when the ones that are left cover what the learner needs, or when the next result should decide what to write.
-   - Base new ones on the log and the course's plan, and put them in teaching order. Don't assume the learner has mastered something they haven't shown yet.
+4. **If none of them fits, add one exercise: the next one.** Never add more than one at a time, and never prepare any in advance: the next result decides what comes after it.
+   - Base it on the log and the course's plan, and put it where it belongs in the teaching order. Don't assume the learner has mastered something they haven't shown yet.
    - Do this when a log arrives or the learner asks, not on a schedule, and leave other courses alone.
 5. **Save the decision** with its evidence. The exercise must already be in the course. `--next` also dates it, which brings its course to the [home page](references/exercises.md#the-home-page).
 
