@@ -55,9 +55,9 @@ Do all of this in the same turn.
    $P judge 2c3d4e5f60 --cause gap --confused-with <word>
    ```
    For a program, [Read a submission](references/exercises/coding.md#read-a-submission) says what to look at.
-3. **Read the brief and the course's files,** and see which exercises of the course are still to do. Choose exactly one as the next (see [Decide](#decide)). If one that exists fits, use it.
+3. **Decide what comes next from the course plan, not from queue size.** Read the brief, `content/<language>/COURSE.md`, and the learner's `content/<language>/<level>/CONTENT.md` (a coding level is a module). Follow their topic order, prerequisites, lesson/practice/test sequence, and advancement criteria; use [Decide](#decide) to adapt that sequence to the log. Check which exercises already exist, then choose exactly one next exercise. If an existing exercise fits the plan and the learner's evidence, use it. Do not assign a test or timed problem before the teaching and practice that its course or module requires, except for an explicitly planned diagnostic.
 4. **If none of them fits, add one exercise: the next one.** Never add more than one at a time, and never prepare any in advance: the next result decides what comes after it.
-   - Base it on the log and the course's plan, and put it where it belongs in the teaching order. Don't assume the learner has mastered something they haven't shown yet.
+   - Base it on the log and the course and module descriptions, and put it where it belongs in the teaching order. Don't assume the learner has mastered something they haven't shown yet. A queue target never overrides that order.
    - Do this when a log arrives or the learner asks, not on a schedule, and leave other courses alone.
 5. **Save the decision** with its evidence. The exercise must already be in the course. `--next` also dates it, which brings its course to the [home page](references/exercises.md#the-home-page).
 

@@ -37,6 +37,11 @@ const levels: Level[] = [
         title: "Arrays and hash maps",
         exercises: [
           {
+            title: "Lesson · Cost and lookups",
+            route: "coding/arrays/hash-maps/explanation",
+            date: "2026-12-31T13:33:51Z",
+          },
+          {
             title: "Questions 1 · Lookups and costs",
             route: "coding/arrays/hash-maps/questions-1",
             date: "2026-12-31T11:36:30Z",
