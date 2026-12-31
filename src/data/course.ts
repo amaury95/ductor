@@ -2058,7 +2058,7 @@ export const courses: Record<string, Level[]> = {
             {
               title: "Starting test 4 · Inspection route",
               route: "coding/arrays/starting-test/coding-4",
-              date: "2026-12-31T11:28:43Z",
+              date: "2026-12-31T13:21:35Z",
             },
           ],
         },
@@ -2070,6 +2070,11 @@ export const courses: Record<string, Level[]> = {
               title: "Questions 1 · Lookups and costs",
               route: "coding/arrays/hash-maps/questions-1",
               date: "2026-12-31T11:36:30Z",
+            },
+            {
+              title: "Timed 1 · Echo profiles",
+              route: "coding/arrays/hash-maps/timed-1",
+              date: "2026-12-31T13:21:34Z",
             },
           ],
         },
