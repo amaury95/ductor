@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 import LoadingBody from "@/components/LoadingBody";
 import PageNavigation from "@/components/PageNavigation";
-import Task from "@/components/Task";
+import Task from "@/exercises/Task";
 import { routeToContinue } from "@/utils/routeToContinue";
 
 /** The exercise to go on with, or a welcome while there are none. */

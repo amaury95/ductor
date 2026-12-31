@@ -6,16 +6,15 @@ import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 import { lazy, Suspense } from "react";
 
-import AudioExercise from "./AudioExercise";
-import BookExercise from "./BookExercise";
-import ConceptCardsExercise from "./ConceptCardsExercise";
-import ExplanationExercise from "./ExplanationExercise";
-import GapChoiceExercise from "./GapChoiceExercise";
-import LettersExercise from "./LettersExercise";
-import MultipleChoiceExercise from "./MultipleChoiceExercise";
-import TypingExercise from "./TypingExercise";
-import GapBankExercise from "./GapBankExercise";
-
+import AudioExercise from "@/exercises/AudioExercise";
+import BookExercise from "@/exercises/BookExercise";
+import ConceptCardsExercise from "@/exercises/ConceptCardsExercise";
+import ExplanationExercise from "@/exercises/ExplanationExercise";
+import GapChoiceExercise from "@/exercises/GapChoiceExercise";
+import LettersExercise from "@/exercises/LettersExercise";
+import MultipleChoiceExercise from "@/exercises/MultipleChoiceExercise";
+import TypingExercise from "@/exercises/TypingExercise";
+import GapBankExercise from "@/exercises/GapBankExercise";
 import { newProgress } from "@/utils/progress";
 import { useProgress } from "@/hooks/useProgress";
 import LoadingBody from "@/components/LoadingBody";
@@ -25,7 +24,7 @@ import { NextLinkProvider } from "@/providers/NextLinkProvider";
 import { SeedProvider } from "@/providers/SeedProvider";
 
 // Loaded when it's opened: the code editor is large
-const CodingExercise = lazy(() => import("./CodingExercise"));
+const CodingExercise = lazy(() => import("@/exercises/CodingExercise"));
 
 /**
  * Shows an assignment in the view for its type, or its summary once the last attempt is finished.

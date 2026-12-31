@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { PracticeLabels } from "./labels";
+import type { PracticeLabels } from "@/components/practice/labels";
 
 /**
  * Target-language letters for keyboards without them. A letter is typed at the

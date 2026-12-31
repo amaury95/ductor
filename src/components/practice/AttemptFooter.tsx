@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import type { Counts } from "@/utils/progress";
-import type { PracticeLabels } from "./labels";
+import type { PracticeLabels } from "@/components/practice/labels";
 
 import { ArrowRight } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";

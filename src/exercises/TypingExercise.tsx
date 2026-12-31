@@ -1,49 +1,29 @@
 import type { FormEvent, KeyboardEvent } from "react";
 import type { ExerciseProps } from "@/content/types";
-import type { Typing, TypingItem } from "@/gen/exercises/typing/v1/typing_pb";
+import type { Typing } from "@/gen/exercises/typing/v1/typing_pb";
 import type { PracticeOutcome } from "@/utils/practice";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Kbd, Label, TextArea, TextField } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import { articleOf, diagnoseMistake, type Article } from "@/utils/german";
-import {
-  itemsLeft,
-  matchAnswer,
-  normalizeAnswer,
-  resultOf,
-} from "@/utils/practice";
+import { itemsLeft, matchAnswer, resultOf } from "@/utils/practice";
 import { countResults } from "@/utils/progress";
 import { useProgress } from "@/hooks/useProgress";
-import AnswerComparison from "@/components/practice/AnswerComparison";
 import AttemptFooter from "@/components/practice/AttemptFooter";
 import FlipCard from "@/components/practice/FlipCard";
 import { en as labels } from "@/components/practice/labels";
 import LetterKeys from "@/components/practice/LetterKeys";
-import OutcomeHeading from "@/components/practice/OutcomeHeading";
 import PracticeProgress from "@/components/practice/PracticeProgress";
 import { Finished } from "@/components/practice/SeeResults";
+import TypingFeedback, {
+  type TypedReveal,
+} from "@/components/practice/TypingFeedback";
 
 /** Letters offered as buttons, by the answers' language. */
 const specialLetters: Record<string, string[] | undefined> = {
   de: ["ä", "ö", "ü", "ß"],
   da: ["æ", "ø", "å"],
-};
-
-/** The learner's gender color code, shared with the rest of the course. */
-const articleColor: Record<Article, string> = {
-  der: "text-masculine",
-  die: "text-feminine",
-  das: "text-neuter",
-};
-
-type Reveal = {
-  item: TypingItem;
-  outcome: PracticeOutcome;
-  submitted: string;
-  /** The answer shown: the one matched, or the main one after a miss. */
-  shown: string;
 };
 
 /** Type the answer to each prompt; an item comes back until it's typed correctly twice. */
@@ -58,7 +38,7 @@ export default function TypingExercise({ content }: ExerciseProps<Typing>) {
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
   const [answer, setAnswer] = useState("");
-  const [reveal, setReveal] = useState<Reveal>();
+  const [reveal, setReveal] = useState<TypedReveal>();
 
   const current = items.find((item) => item.id === left[0]);
   const letters = specialLetters[language];
@@ -129,7 +109,7 @@ export default function TypingExercise({ content }: ExerciseProps<Typing>) {
                 <h2 className="border-b border-separator pb-4 text-muted">
                   {item.prompt}
                 </h2>
-                <Feedback language={language} reveal={reveal} />
+                <TypingFeedback language={language} reveal={reveal} />
                 <AttemptFooter
                   comesBackIn={left.indexOf(item.id)}
                   continueRef={continueRef}
@@ -214,80 +194,5 @@ export default function TypingExercise({ content }: ExerciseProps<Typing>) {
         </FlipCard>
       </div>
     </Layout.Body>
-  );
-}
-
-/** An answer, with a German noun's article in its gender color. */
-function Answer({ answer, language }: { answer: string; language: string }) {
-  const article = language === "de" ? articleOf(answer) : undefined;
-
-  if (!article) return answer;
-
-  return (
-    <>
-      <span className={articleColor[article]}>{article}</span>
-      {answer.slice(article.length)}
-    </>
-  );
-}
-
-/** After an attempt: the answer, what was wrong with the learner's, and the note. */
-function Feedback({ reveal, language }: { reveal: Reveal; language: string }) {
-  const { item, outcome, submitted, shown } = reveal;
-  const others = item.answers.filter((answer) => answer !== shown);
-
-  return (
-    <>
-      <div>
-        <OutcomeHeading labels={labels} outcome={outcome} />
-        <p
-          className="mt-2 font-word text-3xl leading-snug font-semibold tracking-tight sm:text-4xl"
-          lang={language}
-        >
-          <Answer answer={shown} language={language} />
-        </p>
-        {others.length > 0 && (
-          <p className="mt-3 text-sm text-muted">
-            Also accepted:{" "}
-            {others.map((answer, i) => (
-              <Fragment key={answer}>
-                {i > 0 && " · "}
-                <span
-                  className="font-word text-base text-foreground"
-                  lang={language}
-                >
-                  <Answer answer={answer} language={language} />
-                </span>
-              </Fragment>
-            ))}
-          </p>
-        )}
-      </div>
-
-      {outcome === "mistake" && (
-        // A miss is compared with the main answer only
-        <AnswerComparison
-          expected={item.answers[0]}
-          labels={labels}
-          language={language}
-          submitted={submitted}
-        >
-          {language === "de" &&
-            diagnoseMistake(
-              normalizeAnswer(submitted),
-              normalizeAnswer(item.answers[0]),
-            )}
-        </AnswerComparison>
-      )}
-
-      {item.note && (
-        <p
-          className="border-l-3 border-accent pl-4 font-word text-lg whitespace-pre-line"
-          lang={language}
-        >
-          {item.note}
-        </p>
-      )}
-    </>
   );
 }

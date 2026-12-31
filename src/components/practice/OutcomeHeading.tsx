@@ -1,5 +1,5 @@
 import type { PracticeOutcome } from "@/utils/practice";
-import type { PracticeLabels } from "./labels";
+import type { PracticeLabels } from "@/components/practice/labels";
 
 import clsx from "clsx";
 import { CircleCheckFill, CircleXmarkFill, Eye } from "@gravity-ui/icons";

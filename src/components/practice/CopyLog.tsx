@@ -3,7 +3,7 @@ import { useStorage } from "@amauryuh/data";
 import { Button } from "@heroui/react";
 import { useEffect, useRef, useState } from "react";
 
-import { en as labels } from "./labels";
+import { en as labels } from "@/components/practice/labels";
 
 /** How long the button shows the result before it goes back to its label. */
 const RESULT_MS = 2000;

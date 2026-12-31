@@ -13,7 +13,7 @@ Keep these behaviours when you change a view:
 - **Concept cards:** the learner says **OK** or **I don’t know** before the card turns over. After **OK** the back offers **Next** and **Missed**, and after **I don’t know** only **Next**, which counts as a pass. Nothing is saved until then.
 - **Coding:** Python runs in the browser with [Pyodide](https://pyodide.org), in a worker that loads only when a coding exercise is open ([src/python/](../../../../src/python/)). A program that passes the time limit is stopped by ending the worker, which then loads again. **Run** uses the learner's input and **Run tests** the exercise's tests, and neither is saved. **Submit** runs the tests, each once more to measure memory, and logs the code with every test's verdict, time and memory. This ends the attempt, so the summary opens. **Try again** keeps the code until the problem is solved, and then clears it. The editor refuses pasted text and suggests nothing. Phones show only the problem and don't load Python.
 - **Audio:** saves the place every 5 seconds and on pause, and continues from there. The end of the recording ends the attempt.
-- **Book:** [foliate-js](https://github.com/johnfactotum/foliate-js) shows the EPUB. Its API isn't stable and it has no types, so the version is pinned and [foliate.d.ts](../../../../src/exercises/foliate.d.ts) declares what we use: check the reader after an upgrade. The place is saved as an EPUB CFI, and as a page of 1,500 bytes, which is the same on every device.
+- **Book:** [foliate-js](https://github.com/johnfactotum/foliate-js) shows the EPUB. Its API isn't stable and it has no types, so the version is pinned and [foliate.d.ts](../../../../src/foliate.d.ts) declares what we use: check the reader after an upgrade. The place is saved as an EPUB CFI, and as a page of 1,500 bytes, which is the same on every device.
 
 **Try again** starts a new attempt, and the earlier ones stay. A book goes on where the learner stopped, and an unsolved program with its code. Everything else starts over.
 
@@ -83,6 +83,7 @@ Before you write something, look at what views already share:
 
 - [practice.ts](../../../../src/utils/practice.ts): the queue and retry rules, answer matching, and the word diff
 - [components/practice/](../../../../src/components/practice/): the card that turns over, progress, headings, answer comparison, letter keys, footer, round end, gaps, and **See results**, which ends the attempt
+- [components/media/](../../../../src/components/media/): the card that downloads a file and the button that deletes it
 - [SeedProvider.tsx](../../../../src/providers/SeedProvider.tsx) and [sortBySeed.ts](../../../../src/utils/sortBySeed.ts): a random order that stays the same between renders
 - [LoadingBody.tsx](../../../../src/components/LoadingBody.tsx): the spinner while saved progress loads
 

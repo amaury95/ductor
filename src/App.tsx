@@ -3,8 +3,8 @@ import { Layout } from "@amauryuh/ui";
 import { useMemo } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import AppPassword from "@/components/AppPassword";
-import AppSidebar from "@/components/AppSidebar";
+import AppPassword from "@/AppPassword";
+import AppSidebar from "@/components/sidebar/AppSidebar";
 import { contentBackend } from "@/content/storage";
 import { dataBackend } from "@/data/storage";
 import HomePage from "@/pages/home";

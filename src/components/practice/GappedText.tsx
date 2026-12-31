@@ -3,8 +3,7 @@ import type { Gap } from "@/utils/gaps";
 import clsx from "clsx";
 import { useEffect, useRef } from "react";
 
-import { practiceCard } from "./practiceCard";
-
+import { practiceCard } from "@/components/practice/practiceCard";
 import { gapParts } from "@/utils/gaps";
 
 /** A text whose gaps are buttons, scrolled to the active one. Right and wrong only show once revealed. */

@@ -1,7 +1,5 @@
 import type { ExerciseProps } from "@/content/types";
 import type { Coding } from "@/gen/exercises/coding/v1/coding_pb";
-import type { Execution, Python } from "@/python/python";
-import type { TestRun } from "@/python/judge";
 
 import { useEffect, useRef, useState } from "react";
 import { Play } from "@gravity-ui/icons";
@@ -17,13 +15,12 @@ import { Layout } from "@amauryuh/ui";
 
 import { savedCode } from "@/utils/coding";
 import { useProgress } from "@/hooks/useProgress";
+import { usePython } from "@/hooks/usePython";
 import CodeEditor from "@/components/coding/CodeEditor";
 import ProblemPanel, { Problem } from "@/components/coding/ProblemPanel";
-import TestResults from "@/components/practice/TestResults";
+import RunOutcome from "@/components/coding/RunOutcome";
 import { Result } from "@/gen/exercises/progress/v1/progress_pb";
-import { DEFAULT_LIMIT_MS, passed, runTest } from "@/python/judge";
-import { startPython } from "@/python/python";
-import { shorten } from "@/utils/format";
+import { DEFAULT_LIMIT_MS, passed } from "@/python/judge";
 
 /** How long after the last key the code is saved. */
 const SAVE_AFTER_MS = 500;
@@ -46,11 +43,6 @@ export default function CodingExercise({ content }: ExerciseProps<Coding>) {
   );
 }
 
-type Shown =
-  | { kind: "run"; run: Execution }
-  | { kind: "tests"; runs: TestRun[] }
-  | { kind: "error"; message: string };
-
 /** The editor, with the problem in a side panel and what the code did below. */
 function Workspace({ content }: ExerciseProps<Coding>) {
   const { problem, starter = "", tests, timeLimitMs } = content;
@@ -59,22 +51,7 @@ function Workspace({ content }: ExerciseProps<Coding>) {
   const saved = savedCode(attempts);
   const [code, setCode] = useState(saved ?? starter);
   const [input, setInput] = useState(tests[0]?.input ?? "");
-  const [busy, setBusy] = useState<string>();
-  const [shown, setShown] = useState<Shown>();
-  const python = useRef<Python>(undefined);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const started = startPython();
-
-    python.current = started;
-    started.loaded().then(
-      () => setLoaded(true),
-      () => undefined,
-    );
-
-    return started.close;
-  }, []);
+  const { loaded, busy, shown, run, runTests } = usePython(limitMs);
 
   const save = () => {
     if (code !== (saved ?? starter))
@@ -90,50 +67,8 @@ function Workspace({ content }: ExerciseProps<Coding>) {
     return () => clearTimeout(timer);
   }, [code]);
 
-  /** Does one thing with Python at a time, and shows why if it can't. */
-  const withPython = async (
-    label: string,
-    work: (python: Python) => Promise<void>,
-  ) => {
-    if (busy || !python.current) return;
-    setBusy(label);
-    try {
-      await work(python.current);
-      setLoaded(true);
-    } catch {
-      setShown({
-        kind: "error",
-        message:
-          "Python couldn’t be loaded. Check your connection and try again.",
-      });
-    }
-    setBusy(undefined);
-  };
-
-  const run = () =>
-    withPython("Running", async (python) => {
-      setShown({
-        kind: "run",
-        run: await python.run({ code, input }, limitMs),
-      });
-    });
-
-  const runTests = (submit: boolean) =>
-    withPython("Testing", async (python) => {
-      const runs: TestRun[] = [];
-
-      setShown({ kind: "tests", runs });
-      for (const test of tests) {
-        setBusy(`Test ${runs.length + 1} of ${tests.length}`);
-        runs.push(
-          await runTest(python, code, test, {
-            limitMs,
-            measureMemory: submit,
-          }),
-        );
-        setShown({ kind: "tests", runs: [...runs] });
-      }
-      if (!submit) return;
+  const submit = () =>
+    runTests(code, tests, (runs) => {
       // Also what was typed while the tests ran
       latestSave.current();
       add(
@@ -194,60 +129,32 @@ function Workspace({ content }: ExerciseProps<Coding>) {
               )}
             </h2>
             <Layout.Scrollable className="flex-1 rounded-xl border border-separator bg-surface px-3 py-2">
-              <Outcome limitMs={limitMs} shown={shown} />
+              <RunOutcome limitMs={limitMs} shown={shown} />
             </Layout.Scrollable>
           </section>
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
-          <Button isDisabled={disabled} variant="secondary" onPress={run}>
+          <Button
+            isDisabled={disabled}
+            variant="secondary"
+            onPress={() => run(code, input)}
+          >
             <Play />
             Run
           </Button>
           <Button
             isDisabled={disabled}
             variant="secondary"
-            onPress={() => runTests(false)}
+            onPress={() => runTests(code, tests)}
           >
             Run tests
           </Button>
-          <Button isDisabled={disabled} onPress={() => runTests(true)}>
+          <Button isDisabled={disabled} onPress={submit}>
             Submit
           </Button>
         </div>
       </div>
     </Layout.Body>
-  );
-}
-
-function Outcome({ shown, limitMs }: { shown?: Shown; limitMs: number }) {
-  if (!shown)
-    return (
-      <p className="text-sm text-muted">
-        Run uses the input on the left. Submit runs every test and saves the
-        result for your tutor.
-      </p>
-    );
-  if (shown.kind === "error")
-    return <p className="text-sm text-danger">{shown.message}</p>;
-  if (shown.kind === "tests")
-    return (
-      <TestResults
-        results={shown.runs.map(({ result }) => result)}
-        runs={shown.runs}
-      />
-    );
-  const { output, error, timedOut, timeMs } = shown.run;
-
-  return (
-    <div className="flex flex-col gap-2 text-sm">
-      {output && <pre className="font-mono">{shorten(output)}</pre>}
-      {error && <pre className="font-mono text-danger">{shorten(error)}</pre>}
-      <p className="text-xs text-muted">
-        {timedOut
-          ? `Stopped after ${limitMs / 1000} seconds. Is there a loop that never ends?`
-          : `${output || error ? "" : "Nothing was printed. "}Finished in ${timeMs} ms`}
-      </p>
-    </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { Counts } from "@/utils/progress";
-import type { PracticeLabels } from "./labels";
+import type { PracticeLabels } from "@/components/practice/labels";
 
 import clsx from "clsx";
 import { Check, Eye, Xmark } from "@gravity-ui/icons";

@@ -5,11 +5,11 @@ import type { Gap } from "@/utils/gaps";
 import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import GappedText from "./GappedText";
-import { en as labels } from "./labels";
-import { practiceCard } from "./practiceCard";
-import PracticeProgress from "./PracticeProgress";
-import SeeResults from "./SeeResults";
+import GappedText from "@/components/practice/GappedText";
+import { en as labels } from "@/components/practice/labels";
+import { practiceCard } from "@/components/practice/practiceCard";
+import PracticeProgress from "@/components/practice/PracticeProgress";
+import SeeResults from "@/components/practice/SeeResults";
 
 /**
  * The frame of an exercise with gaps: the text, a card about the active gap, and the reveal once

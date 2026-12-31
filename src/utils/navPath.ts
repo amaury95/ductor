@@ -1,4 +1,4 @@
-import { findExercise } from "./course";
+import { findExercise } from "@/utils/course";
 
 /**
  * The one open branch of the sidebar, as ids from the root: [language, level, topic].

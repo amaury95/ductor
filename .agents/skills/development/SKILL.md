@@ -50,9 +50,10 @@ proto/                     exercise types, what is saved about them, and Assignm
 src/gen/                   generated from proto/; committed, never edited
 src/data/course.ts         the course tree
 src/content/               where exercise files are stored on the device, and their type
-src/exercises/             one view for each type, and nothing else
+src/pages/                 one file for each page
+src/exercises/             one view for each type, Assignment, which picks the view, and Task, which loads the file
 src/python/                runs and tests the programs of coding exercises
-src/components/            shared components; practice/ has those for practice views
+src/components/            every other component; practice/, coding/, media/ and sidebar/ group those of one subject
 src/providers/             contexts
 src/hooks/                 every hook, one file each
 src/utils/                 every other helper function, grouped by subject
@@ -66,13 +67,24 @@ progress/                  the learner's progress, written by the tutoring skill
 How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>` in `course.ts` → `content/<route>.json`, downloaded once and kept offline → [assignment.ts](../../../src/utils/assignment.ts) turns it into an `Assignment` → [Assignment.tsx](../../../src/exercises/Assignment.tsx) renders the view for its type → the view saves progress under the file's `key`, on this device only.
 
 - **Write as little code as possible.** Use a library or something the project has before writing your own. Don't write code for one exercise type if it could work for all.
-- **Keep helpers out of views, components and data files.** A hook goes in `src/hooks/`, any other function in `src/utils/`, in the file for its subject if there is one. Only a constant or function that makes no sense outside its component stays there. Programs of coding exercises are the exception: all of it is in `src/python/`.
-- **Tests sit beside the code they test.** They run TypeScript directly in Node, so what they import uses relative paths with `.ts`, and no JSX.
+- **Tests sit beside the code they test,** except checks of the content, which are in `src/data/` because `publish.mjs` runs them. Tests run TypeScript directly in Node, so what they import uses relative paths with `.ts`, and no JSX.
 - **Write every context like [NextLinkProvider.tsx](../../../src/providers/NextLinkProvider.tsx):** one file in `src/providers/` with the context, its one-line `use…` hook and its provider.
 - **Use HeroUI v3 components** for controls. Text in the language being learned has the `font-word` class.
 - **Prefix paths to files in `public/` with `import.meta.env.BASE_URL`.**
 - **Keep course content out of the code and the skills.** What is true for one course only belongs in its `content/<language>/COURSE.md` and the `CONTENT.md` of each level, which `make encrypt` keeps out of the published copy.
 - **Keep the skills in step.** When a command, type or path changes, update the skill that describes it in the same change.
+
+### Where code goes
+
+These rules follow [React Folder Structure Best Practices](https://www.robinwieruch.de/react-folder-structure/) by Robin Wieruch, with one difference: a hook or helper never stays beside its component, even if nothing else uses it.
+
+- **Keep helpers out of views, components and data files.** A hook goes in `src/hooks/`, any other function in `src/utils/`, in the file for its subject if there is one. Only a constant or function that makes no sense outside its component stays there. Programs of coding exercises are the exception: all of it is in `src/python/`.
+- **Imports go one way:** `pages` → `exercises` → `components` → `hooks` and `providers` → `utils`, `python`, `content` and `data`. A file imports from its own row or the ones after it. If it needs something from before, it is in the wrong folder. ESLint checks this.
+- **A component used in two places has its own file.** Before writing one, look for one that does almost the same and give it a prop.
+- **A small component used only by one other can stay in its file.** Give it its own file, in the folder of its subject, once it has state or effects of its own or the file passes about 200 lines.
+- **Complex state and effects go in a hook named for what it does,** like `useAudioPlayer`, so that the component only describes the screen. [Don't make one](https://react.dev/learn/reusing-logic-with-custom-hooks) for a few lines, or a general one like `useMount`.
+- **Import with `@/`, straight from the file.** No `index.ts` files that only pass on exports. Only code that Node runs in the tests uses relative paths.
+- **Don't add a folder until several files need it.**
 
 ## Protobuf
 

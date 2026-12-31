@@ -4,8 +4,7 @@ import type { PracticeOutcome } from "@/utils/practice";
 import clsx from "clsx";
 import { useState } from "react";
 
-import { practiceCard } from "./practiceCard";
-
+import { practiceCard } from "@/components/practice/practiceCard";
 import { picturePage } from "@/utils/urls";
 
 /** A card with the prompt on the front, which turns over once there is a back to show. */

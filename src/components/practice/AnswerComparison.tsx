@@ -1,4 +1,4 @@
-import type { PracticeLabels } from "./labels";
+import type { PracticeLabels } from "@/components/practice/labels";
 
 import clsx from "clsx";
 

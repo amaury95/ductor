@@ -1,4 +1,4 @@
-import type { ExerciseFile } from "../content/types";
+import type { ExerciseFile } from "@/content/types";
 import type { Assignment } from "../gen/assignment/v1/assignment_pb.ts";
 
 import { fromJson } from "@bufbuild/protobuf";

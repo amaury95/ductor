@@ -22,6 +22,42 @@ const compat = new FlatCompat({
   allConfig: js.configs.all,
 });
 
+// Folders of src/ from top to bottom. Each may import from its own row and the ones below.
+const layers = [
+  ["pages"],
+  ["exercises"],
+  ["components"],
+  ["hooks", "providers"],
+  ["utils", "python", "content", "data"],
+];
+
+const importRules = layers.map((folders, i) => {
+  const above = layers.slice(0, i).flat().join("|");
+  // Node runs the lowest row in the tests, which needs relative paths
+  const lowest = i === layers.length - 1;
+
+  return {
+    files: folders.map((folder) => `src/${folder}/**/*.{ts,tsx}`),
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            above && {
+              regex: `^(@|(\\.\\.?/)*\\.\\.?)/(${above})/`,
+              message: `Files in ${folders.join(", ")} can't import from the folders above them.`,
+            },
+            !lowest && {
+              regex: "^\\.\\.?/",
+              message: "Import with @/ instead.",
+            },
+          ].filter(Boolean),
+        },
+      ],
+    },
+  };
+});
+
 export default defineConfig([
   globalIgnores([
     ".now/*",
@@ -172,4 +208,5 @@ export default defineConfig([
       ],
     },
   },
+  ...importRules,
 ]);

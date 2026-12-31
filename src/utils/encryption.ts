@@ -1,7 +1,6 @@
 import { decryptContent, indexedDBBackend } from "@amauryuh/data";
 
-import { contentUrl } from "./urls";
-
+import { contentUrl } from "@/utils/urls";
 import { courses } from "@/data/course";
 
 /*

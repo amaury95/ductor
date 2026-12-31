@@ -2,8 +2,7 @@ import { ArrowRight } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { useLayoutEffect, useRef } from "react";
 
-import { en as labels } from "./labels";
-
+import { en as labels } from "@/components/practice/labels";
 import { useProgress } from "@/hooks/useProgress";
 
 /** Ends the attempt, which opens the summary. */

@@ -1,10 +1,9 @@
 import type { JsonValue } from "@bufbuild/protobuf";
 import type { ExerciseFile } from "@/content/types";
 
-import { latestCourse } from "./course";
-import { isFinished, readProgress } from "./progress";
-import { contentUrl } from "./urls";
-
+import { latestCourse } from "@/utils/course";
+import { isFinished, readProgress } from "@/utils/progress";
+import { contentUrl } from "@/utils/urls";
 import { contentBackend } from "@/content/storage";
 import { dataBackend } from "@/data/storage";
 
