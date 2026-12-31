@@ -26,8 +26,11 @@ export function markdownComponents(language: string): Components {
         {children}
       </ul>
     ),
-    ol: ({ children }) => (
-      <ol className="flex list-decimal flex-col gap-1.5 pl-5 leading-relaxed marker:text-muted">
+    ol: ({ children, start }) => (
+      <ol
+        className="flex list-decimal flex-col gap-1.5 pl-5 leading-relaxed marker:text-muted"
+        start={start}
+      >
         {children}
       </ol>
     ),
