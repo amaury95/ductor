@@ -62,7 +62,7 @@ The views render only once progress has been read, so they need no loading state
 
 ## Rules
 
-- **Never change what a saved field means, its name or its number.** Learners' devices hold this data and nothing can restore it. Add a field instead.
+- **During the beta, saved fields can change.** Change or remove them in place, without `reserved` or a new version. The app ignores fields it doesn't know, but progress saved under an old name or meaning can be lost: tell the owner when a change does that.
 - **Save IDs, results and timestamps,** not texts or files. What the learner wrote is the exception, such as an answer or a program.
 - **Identify items by something stable,** never by position, and cope with an ID that no longer exists.
 - **Don't save what the logs already say.** Work it out from them.

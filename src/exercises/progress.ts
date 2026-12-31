@@ -72,7 +72,7 @@ export const itemOf = ({ data }: Log) =>
 
 /** What the learner wrote or chose. */
 export const answerOf = ({ data }: Log) =>
-  data.case === "typed" || data.case === "recalled"
+  data.case === "typed"
     ? data.value.text
     : data.case === "chosen"
       ? data.value.option

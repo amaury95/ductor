@@ -4,7 +4,7 @@ import type { PracticeOutcome } from "./practice";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, Xmark } from "@gravity-ui/icons";
-import { Button, Label, TextArea, TextField } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
 import { itemsLeft, resultOf } from "./practice";
@@ -19,9 +19,9 @@ import { Finished } from "@/components/practice/SeeResults";
 
 /*
  * Free recall of a principle or technique, graded by the learner. Ideas can't be matched
- * letter for letter like vocabulary, so the learner recalls (ideally writing a few words)
- * and says whether they know it before the card turns over. The answer can still show that
- * they missed it. The first successful recall clears a card, and a missed one comes back.
+ * letter for letter like vocabulary, so the learner recalls and says whether they know it
+ * before the card turns over. The answer can still show that they missed it. The first
+ * successful recall clears a card, and a missed one comes back.
  * Behaviour modelling works best when the learning points are rules behind the behaviour
  * (Taylor et al. 2005), which is what these cards hold.
  */
@@ -34,7 +34,6 @@ export default function ConceptCardsExercise({
   const ids = useMemo(() => cards.map((card) => card.id), [cards]);
   const { logs, add } = useProgress();
   const left = useMemo(() => itemsLeft(ids, logs), [ids, logs]);
-  const [note, setNote] = useState("");
   /** What the learner said on the front. Set while the back shows. */
   const [claim, setClaim] = useState<"correct" | "pass">();
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -50,12 +49,8 @@ export default function ConceptCardsExercise({
   const next = (outcome: PracticeOutcome) => {
     add({
       result: resultOf[outcome],
-      data: {
-        case: "recalled",
-        value: { itemId: card.id, text: note.trim() },
-      },
+      data: { case: "recalled", value: { itemId: card.id } },
     });
-    setNote("");
     setClaim(undefined);
   };
 
@@ -79,14 +74,6 @@ export default function ConceptCardsExercise({
                 </h2>
                 {claim === "pass" && (
                   <OutcomeHeading labels={labels} outcome={claim} />
-                )}
-                {note.trim() && (
-                  <div>
-                    <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                      You recalled
-                    </p>
-                    <p className="mt-1 whitespace-pre-line">{note.trim()}</p>
-                  </div>
                 )}
                 <div className="rounded-2xl bg-surface-secondary px-4 py-3">
                   <p className="text-lg font-medium">{card.answer}</p>
@@ -123,40 +110,15 @@ export default function ConceptCardsExercise({
             {card.prompt}
           </h2>
 
-          <form
-            className="mt-6 flex flex-col gap-3 border-t border-separator pt-5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setClaim("correct");
-            }}
-          >
-            <TextField
-              fullWidth
-              aria-label="Your recall"
-              value={note}
-              onChange={setNote}
-            >
-              <Label className="sr-only">Your recall</Label>
-              <TextArea
-                className="min-h-20 resize-none leading-relaxed"
-                placeholder="Recall it in a few words (optional, but it sticks better)"
-                rows={2}
-              />
-            </TextField>
-            <div className="flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                onPress={() => setClaim("pass")}
-              >
-                I don’t know
-              </Button>
-              <Button type="submit">
-                <Check />
-                OK
-              </Button>
-            </div>
-          </form>
+          <div className="mt-6 flex justify-end gap-2 border-t border-separator pt-5">
+            <Button variant="secondary" onPress={() => setClaim("pass")}>
+              I don’t know
+            </Button>
+            <Button onPress={() => setClaim("correct")}>
+              <Check />
+              OK
+            </Button>
+          </div>
         </FlipCard>
       </div>
     </Layout.Body>

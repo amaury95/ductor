@@ -74,7 +74,7 @@ How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>
 ## Protobuf
 
 - **Everything stays in `v1`.** Change messages in place, and convert their content files in the same change.
-- **Saved progress is the exception:** never change what a saved field means, its name or its number. Add a field instead.
+- **Saved progress can change too during the beta:** see the rules in [saved-progress.md](references/saved-progress.md#rules).
 - Types are grouped by topic: `study`, `typing`, `coding`, `choice` and `self_check`, with shared progress messages in `progress`.
 - [Buf](https://buf.build/docs) checks the files and generates `src/gen/`.
 

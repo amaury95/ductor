@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file exercises/self_check/v1/logs.proto.
  */
 export const file_exercises_self_check_v1_logs: GenFile = /*@__PURE__*/
-  fileDesc("CiJleGVyY2lzZXMvc2VsZl9jaGVjay92MS9sb2dzLnByb3RvEhdleGVyY2lzZXMuc2VsZl9jaGVjay52MSIpCghSZWNhbGxlZBIPCgdpdGVtX2lkGAEgASgJEgwKBHRleHQYAiABKAliBnByb3RvMw");
+  fileDesc("CiJleGVyY2lzZXMvc2VsZl9jaGVjay92MS9sb2dzLnByb3RvEhdleGVyY2lzZXMuc2VsZl9jaGVjay52MSIbCghSZWNhbGxlZBIPCgdpdGVtX2lkGAEgASgJYgZwcm90bzM");
 
 /**
  * The learner said whether they knew a card.
@@ -22,13 +22,6 @@ export type Recalled = Message<"exercises.self_check.v1.Recalled"> & {
    * @generated from field: string item_id = 1;
    */
   itemId: string;
-
-  /**
-   * What they wrote before the card turned over. Empty if they only thought it.
-   *
-   * @generated from field: string text = 2;
-   */
-  text: string;
 };
 
 /**
