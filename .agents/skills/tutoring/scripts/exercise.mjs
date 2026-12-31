@@ -105,9 +105,9 @@ export const withText = (list, name, value) =>
   list?.elements.find((e) => property(e, name)?.text === value);
 
 /** The course data as a syntax tree, so an edit touches only its own lines. */
-export function courseTree() {
-  const source = readFileSync(coursePath, "utf8");
-  const file = ts.createSourceFile(coursePath, source, ts.ScriptTarget.Latest);
+export function courseTree(path = coursePath) {
+  const source = readFileSync(path, "utf8");
+  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest);
   let courses, languages;
 
   ts.forEachChild(file, (node) => {
@@ -116,7 +116,7 @@ export function courseTree() {
         if (name.text === "courses") courses = initializer;
         else if (name.text === "languages") languages = initializer;
   });
-  check(courses, `No \`courses\` in ${coursePath}`);
+  check(courses, `No \`courses\` in ${path}`);
 
   return { source, courses, languages };
 }
@@ -130,12 +130,12 @@ export const append = (source, list, text) =>
     `${list.elements.length && !list.elements.hasTrailingComma ? "," : ""}${text},`,
   );
 
-export async function saveCourse(source) {
-  const options = await prettier.resolveConfig(coursePath);
+export async function saveCourse(source, path = coursePath) {
+  const options = await prettier.resolveConfig(path);
 
   writeFileSync(
-    coursePath,
-    await prettier.format(source, { ...options, filepath: coursePath }),
+    path,
+    await prettier.format(source, { ...options, filepath: path }),
   );
 }
 
@@ -149,7 +149,7 @@ const findRoute = (courses, route) =>
     .find((e) => property(e, "route")?.text === route);
 
 /** course.ts with the exercise at the end of its topic, which is created if it has a title. */
-function withExercise({ route, title, topic, topicTitle, current, next }) {
+function withExercise({ route, title, topic, topicTitle }) {
   const { source, courses } = courseTree();
   const [language, level] = route.split("/");
   const levels = property(courses, language);
@@ -164,16 +164,7 @@ function withExercise({ route, title, topic, topicTitle, current, next }) {
     topics,
     `"${language}" has no level "${level}". A new one needs the owner and the course-design skill.`,
   );
-  check(
-    !next || findRoute(courses, next),
-    `--next: no exercise in course.ts has the route "${next}".`,
-  );
-  const entry = JSON.stringify({
-    title,
-    route,
-    ...(current && { date: now() }),
-    next,
-  });
+  const entry = JSON.stringify({ title, route, date: now() });
   const found = withText(topics, "id", topic);
 
   if (found) return append(source, property(found, "exercises"), entry);
@@ -190,21 +181,16 @@ function withExercise({ route, title, topic, topicTitle, current, next }) {
 }
 
 /** Makes an exercise the one the home page shows: the one with the latest date. */
-export async function setCurrent(route) {
-  const { source, courses } = courseTree();
+export async function setCurrent(route, path) {
+  const { source, courses } = courseTree(path);
   const exercise = findRoute(courses, route);
 
   check(exercise, `No exercise in course.ts has the route "${route}".`);
   const date = property(exercise, "date");
 
   await saveCourse(
-    date
-      ? source.slice(0, date.pos) + ` "${now()}"` + source.slice(date.end)
-      : append(
-          source,
-          { end: exercise.end, elements: exercise.properties },
-          ` date: "${now()}"`,
-        ),
+    `${source.slice(0, date.pos)} "${now()}"${source.slice(date.end)}`,
+    path,
   );
 }
 
@@ -253,12 +239,10 @@ export const addExercise = (type, { input = "json", build }) =>
         title: { type: "string" },
         topic: { type: "string" },
         "topic-title": { type: "string" },
-        next: { type: "string" },
         key: { type: "string" },
         language: { type: "string" },
         file: { type: "string" },
         intro: { type: "string" },
-        current: { type: "boolean" },
         replace: { type: "boolean" },
         "dry-run": { type: "boolean" },
         help: { type: "boolean" },
@@ -283,7 +267,6 @@ export const addExercise = (type, { input = "json", build }) =>
     const old = existsSync(path) && JSON.parse(readFileSync(path, "utf8"));
 
     if (values.replace) {
-      check(!values.next, "--next is for new exercises only.");
       check(
         old,
         `content/${route}.json doesn't exist, so there is nothing to replace.`,
@@ -365,8 +348,6 @@ export const addExercise = (type, { input = "json", build }) =>
         title: values.title,
         topic: values.topic ?? route.split("/")[2],
         topicTitle: values["topic-title"],
-        current: values.current,
-        next: values.next,
       });
 
     if (values["dry-run"]) {
@@ -379,7 +360,6 @@ export const addExercise = (type, { input = "json", build }) =>
     media.copy?.();
     writeFileSync(path, `${JSON.stringify(json, null, 2)}\n`);
     if (course) await saveCourse(course);
-    else if (values.current) await setCurrent(route);
     console.log(
       `${old ? "Replaced" : "Added"} content/${route}.json (key ${key})`,
     );

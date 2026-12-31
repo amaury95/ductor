@@ -60,9 +60,8 @@ Do all of this in the same turn.
    - **Add** when no exercise that's left fits as the next one, when the log shows a problem that none of them covers, or when the learner would soon run out.
    - **Don't add** when the ones that are left cover what the learner needs, or when the next result should decide what to write.
    - Base new ones on the log and the course's plan, and put them in teaching order. Don't assume the learner has mastered something they haven't shown yet.
-   - Make only the next exercise the current one, as [exercises.md](references/exercises.md) describes.
    - Do this when a log arrives or the learner asks, not on a schedule, and leave other courses alone.
-5. **Save the decision** with its evidence. The exercise must already be in the course.
+5. **Save the decision** with its evidence. The exercise must already be in the course. `--next` also gives it the latest date, which puts it on the home page, so do this after adding exercises, even if the next one stays the same.
 
    ```bash
    $P decide <course> --next <route> --verdict reinforce --why "gender of two nouns wrong twice"

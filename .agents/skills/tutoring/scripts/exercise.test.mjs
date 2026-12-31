@@ -37,7 +37,13 @@ const courseData = `export const courses: Record<string, unknown[]> = {
         {
           id: "food",
           title: "Food",
-          exercises: [{ title: "Words", route: "es/beginner/food/words" }],
+          exercises: [
+            {
+              title: "Words",
+              route: "es/beginner/food/words",
+              date: "2026-01-01T00:00:00Z",
+            },
+          ],
         },
         { id: "travel", title: "Travel", exercises: [] },
       ],
@@ -82,11 +88,6 @@ const exercises = async (root) => {
     .flatMap((level) => level.topics)
     .flatMap((topic) => topic.exercises);
 };
-/** The route the home page would show: the one with the latest date. */
-const current = async (root) =>
-  (await exercises(root))
-    .filter((e) => e.date)
-    .sort((a, b) => b.date.localeCompare(a.date))[0].route;
 const typing = (route, data, options = '--title "T"') =>
   `node ${here}/add-typing.mjs ${route} ${options} <<'JSON'\n${typeof data === "string" ? data : JSON.stringify(data)}\nJSON`;
 const item = { prompt: "bread", answers: ["el pan"] };
@@ -138,31 +139,7 @@ test("an exercise goes at the end of its topic, and nothing else changes", () =>
   assert.equal(stderr, "");
   assert.match(added.join(), /food\/new/);
   assert.match(readFileSync(path, "utf8"), /A comment that must stay/);
-  assert.ok(added.length <= 4, added.join("\n"));
-});
-
-test("--current and set-current choose what the home page shows", async () => {
-  const root = project();
-
-  run(root, typing(route, { items: [item] }, '--title "T" --current'));
-  assert.equal(await current(root), route);
-  const other = "es/beginner/food/words";
-
-  // Dates are to the second
-  await new Promise((done) => setTimeout(done, 1100));
-  assert.equal(run(root, `node ${here}/set-current.mjs ${other}`).status, 0);
-  assert.equal(await current(root), other);
-});
-
-test("--next chooses the exercise to go to next", async () => {
-  const root = project();
-  const next = "es/beginner/food/words";
-
-  run(root, typing(route, { items: [item] }, `--title "T" --next ${next}`));
-  assert.equal(
-    (await exercises(root)).find((e) => e.route === route).next,
-    next,
-  );
+  assert.ok(added.length <= 5, added.join("\n"));
 });
 
 test("mistakes are stopped before anything is written", () => {
@@ -187,14 +164,6 @@ test("mistakes are stopped before anything is written", () => {
       /isn't the address of a picture/,
     ],
     [typing(route, { items: [item] }, ""), /title/],
-    [
-      typing(
-        route,
-        { items: [item] },
-        '--title "T" --next es/beginner/food/no',
-      ),
-      /--next: no exercise/,
-    ],
     [typing("es/beginner/x", { items: [item] }), /Give one route/],
     [
       typing("es/beginner/nowhere/homework-1", { items: [item] }),

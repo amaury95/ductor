@@ -35,8 +35,6 @@ Quote `'JSON'` as shown, so the shell leaves the text alone.
 |---|---|
 | `--title "…"` | The name in the sidebar. Required, except with `--replace` |
 | `--dry-run` | Check everything and print the result, without writing |
-| `--current` | Also make it the exercise on the home page |
-| `--next <route>` | Where **Next exercise** leads, if not to the one that follows in the course. New exercises only |
 | `--topic-title "…"` | Create the topic, if the course doesn't have it yet |
 | `--topic <id>` | Put it in another topic than the one in the route |
 | `--replace` | Overwrite an exercise that was never published. Keeps its key and title |
@@ -52,17 +50,11 @@ If a check fails, the script says what to fix and writes nothing.
 
 At the end of an exercise, **Next exercise** opens the one that follows in the course, also across topics. The last one of a course has no button.
 
-**For every new exercise, decide where it should lead.** If that isn't the one that follows, such as when a repeat of an earlier exercise should lead back to the current topic, set it with `--next <route>`. That exercise must exist already, so add it first. Leave exercises that are already in the course as they are.
+The order of the course decides that and nothing else: exercises hold no link to the next one.
 
 ## The home page
 
-It shows the exercise with the latest date. Set it with `--current`, or later:
-
-```bash
-node .agents/skills/tutoring/scripts/set-current.mjs <route>
-```
-
-Only the exercise the learner should do now gets a date. Leave the others blank.
+It shows the exercise with the latest date. Every exercise has one, and the scripts set it, so never write dates yourself: a new exercise gets the time it was added, and `decide <course> --next <route>` gives the chosen one the current time. **So always [save the decision](../SKILL.md#when-a-log-arrives) after adding exercises,** or the home page shows the last one you added.
 
 ## Writing rules for every type
 

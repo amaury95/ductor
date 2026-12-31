@@ -10,7 +10,7 @@ import { latestExercises } from "@/data/course";
 // latest date, the first in course order is shown.
 const [latest] = latestExercises();
 
-/** The task with the latest date, or a welcome while no task has one. */
+/** The task with the latest date, or a welcome while there are no tasks. */
 export default function HomePage() {
   return latest ? <Task route={latest.exercise.route} /> : <Welcome />;
 }

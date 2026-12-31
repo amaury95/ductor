@@ -1489,6 +1489,12 @@ const commands = {
         fail(
           `${o.next} isn't in the course data yet. Add the exercise first, then decide.`,
         );
+      // Loaded only here: everything else works without the app's dependencies
+      if (all.length) {
+        const { setCurrent } = await import("./exercise.mjs");
+
+        await setCurrent(o.next, resolve(store.dir, store.config.courseData));
+      }
     }
     store.append(course, [
       {

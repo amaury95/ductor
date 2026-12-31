@@ -60,7 +60,7 @@ function project() {
   writeFileSync(
     join(root, "course.ts"),
     `export const courses: Record<string, unknown[]> = { de: [{ id: "a1", title: "Beginner", topics: [{ id: "food", title: "Food", exercises: [
-      { title: "Words 1", route: "de/a1/food/words-1" }, { title: "Words 2", route: "de/a1/food/words-2" }] }] }] };`,
+      { title: "Words 1", route: "de/a1/food/words-1", date: "2026-01-02T00:00:00Z" }, { title: "Words 2", route: "de/a1/food/words-2", date: "2026-01-01T00:00:00Z" }] }] }] };`,
   );
   mkdirSync(join(root, "data/courses/de"), { recursive: true });
   writeFileSync(
@@ -304,6 +304,15 @@ test("a decision needs a reason and an exercise that exists, and shows in the in
     readFileSync(join(dir, "INDEX.tsv"), "utf8"),
     /de\/a1\tactive\tfood\tde\/a1\/food\/words-2\t/,
   );
+  // The home page shows the exercise with the latest date
+  const dates = [
+    ...readFileSync(join(dir, "../course.ts"), "utf8").matchAll(
+      /date: "([^"]+)"/g,
+    ),
+  ].map((match) => match[1]);
+
+  assert.equal(dates[0], "2026-01-02T00:00:00Z");
+  assert.ok(dates[1] > dates[0], dates[1]);
 });
 
 test("a store works without the app: answers are added as JSON", () => {
