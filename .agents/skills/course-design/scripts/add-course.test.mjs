@@ -14,17 +14,25 @@ import { after, test } from "node:test";
 
 const root = mkdtempSync(join(tmpdir(), "course-"));
 const file = join(root, "src/data/course.ts");
+const spanish = join(root, "src/data/courses/es.ts");
 
 after(() => rmSync(root, { recursive: true, force: true }));
-mkdirSync(join(root, "src/data"), { recursive: true });
+mkdirSync(join(root, "src/data/courses"), { recursive: true });
 writeFileSync(
   file,
-  `export const languages = [{ id: "es", name: "Español" }];
+  `// A comment that must stay
+import es from "./courses/es.ts";
 
-export const courses: Record<string, unknown[]> = {
-  // A comment that must stay
-  es: [{ id: "beginner", title: "Beginner", topics: [] }],
-};
+export const languages = [{ id: "es", name: "Español" }];
+
+export const courses: Record<string, unknown[]> = { es };
+`,
+);
+writeFileSync(
+  spanish,
+  `const levels: unknown[] = [{ id: "beginner", title: "Beginner", topics: [] }];
+
+export default levels;
 `,
 );
 const run = (script, args, input) =>
@@ -79,11 +87,23 @@ test("a level is added to an existing course without overwriting its files", () 
     readFileSync(join(root, "content/es/COURSE.md"), "utf8"),
     "mine",
   );
-  assert.match(readFileSync(file, "utf8"), /id: "next", code: "N"/);
+  assert.match(readFileSync(spanish, "utf8"), /id: "next", code: "N"/);
+});
+
+test("a course can have two words in its ID", async () => {
+  const { status, stderr } = add(
+    ...["music-extra/songs", "--name", "More music", "--title", "Songs"],
+  );
+
+  assert.equal(status, 0, stderr);
+  const { courses } = await import(`${file}?again`);
+
+  assert.equal(courses["music-extra"][0].id, "songs");
 });
 
 test("mistakes are stopped", () => {
-  const before = readFileSync(file, "utf8");
+  const read = () => [file, spanish].map((path) => readFileSync(path, "utf8"));
+  const before = read();
 
   for (const [args, message] of [
     [["es", "--title", "X"], /Give one/],
@@ -97,5 +117,5 @@ test("mistakes are stopped", () => {
     assert.equal(status, 1);
     assert.match(stderr, message);
   }
-  assert.equal(readFileSync(file, "utf8"), before);
+  assert.deepEqual(read(), before);
 });

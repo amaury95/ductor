@@ -1,5 +1,5 @@
 // What the add-*.mjs scripts share: they check an exercise, write its file under content/ and add it
-// to src/data/course.ts. Usage of each: node .agents/skills/tutoring/scripts/add-<type>.mjs --help
+// to its course in src/data/courses/. Usage of each: node .agents/skills/tutoring/scripts/add-<type>.mjs --help
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
@@ -24,7 +24,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 /** The repository. The tests use a folder of their own. */
 export const root = process.env.DUCTOR_ROOT ?? resolve(here, "../../../..");
-const coursePath = join(root, "src/data/course.ts");
+export const coursePath = join(root, "src/data/course.ts");
 const site = "https://buildlanguage.github.io/#/task/";
 
 export function check(condition, message) {
@@ -97,29 +97,28 @@ export function checkGaps(text, gaps, optionsOf) {
 }
 
 // ---------------------------------------------------------------------------
-// The course tree in src/data/course.ts
+// The course data: src/data/course.ts, and a file for each course in src/data/courses/
 
 export const property = (object, name) =>
   object?.properties.find((p) => p.name?.text === name)?.initializer;
 export const withText = (list, name, value) =>
   list?.elements.find((e) => property(e, name)?.text === value);
 
-/** The course data as a syntax tree, so an edit touches only its own lines. */
-export function courseTree(path = coursePath) {
+/** A data file's variables as syntax trees, so an edit touches only its own lines. */
+export function readData(path) {
   const source = readFileSync(path, "utf8");
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest);
-  let courses, languages;
+  const variables = file.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((statement) => [...statement.declarationList.declarations])
+    .map(({ name, initializer }) => [name.text, initializer]);
 
-  ts.forEachChild(file, (node) => {
-    if (ts.isVariableStatement(node))
-      for (const { name, initializer } of node.declarationList.declarations)
-        if (name.text === "courses") courses = initializer;
-        else if (name.text === "languages") languages = initializer;
-  });
-  check(courses, `No \`courses\` in ${path}`);
-
-  return { source, courses, languages };
+  return { source, ...Object.fromEntries(variables) };
 }
+
+/** The file with a course's levels, beside the course.ts at `path`. */
+export const courseFile = (course, path = coursePath) =>
+  join(dirname(path), "courses", `${course}.ts`);
 
 const insert = (source, at, text) =>
   source.slice(0, at) + text + source.slice(at);
@@ -130,7 +129,7 @@ export const append = (source, list, text) =>
     `${list.elements.length && !list.elements.hasTrailingComma ? "," : ""}${text},`,
   );
 
-export async function saveCourse(source, path = coursePath) {
+export async function saveData(source, path) {
   const options = await prettier.resolveConfig(path);
 
   writeFileSync(
@@ -141,23 +140,22 @@ export async function saveCourse(source, path = coursePath) {
 
 const now = () => new Date().toISOString().replace(/\.\d+/, "");
 
-const findRoute = (courses, route) =>
-  courses.properties
-    .flatMap((language) => [...language.initializer.elements])
+const findRoute = (levels, route) =>
+  levels.elements
     .flatMap((level) => [...property(level, "topics").elements])
     .flatMap((topic) => [...property(topic, "exercises").elements])
     .find((e) => property(e, "route")?.text === route);
 
-/** course.ts with the exercise at the end of its topic, which is created if it has a title. */
+/** The course's file with the exercise at the end of its topic, which is created if it has a title. */
 function withExercise({ route, title, topic, topicTitle }) {
-  const { source, courses } = courseTree();
   const [language, level] = route.split("/");
-  const levels = property(courses, language);
+  const path = courseFile(language);
 
   check(
-    levels,
+    existsSync(path),
     `There is no course "${language}". A new one needs the owner and the course-design skill.`,
   );
+  const { source, levels } = readData(path);
   const topics = property(withText(levels, "id", level), "topics");
 
   check(
@@ -181,14 +179,15 @@ function withExercise({ route, title, topic, topicTitle }) {
 }
 
 /** Makes an exercise the one the home page shows: the one with the latest date. */
-export async function setCurrent(route, path) {
-  const { source, courses } = courseTree(path);
-  const exercise = findRoute(courses, route);
+export async function setCurrent(route, courseData) {
+  const path = courseFile(route.split("/")[0], courseData);
+  const { source, levels } = readData(path);
+  const exercise = findRoute(levels, route);
 
-  check(exercise, `No exercise in course.ts has the route "${route}".`);
+  check(exercise, `No exercise in ${path} has the route "${route}".`);
   const date = property(exercise, "date");
 
-  await saveCourse(
+  await saveData(
     `${source.slice(0, date.pos)} "${now()}"${source.slice(date.end)}`,
     path,
   );
@@ -359,7 +358,7 @@ export const addExercise = (type, { input = "json", build }) =>
     mkdirSync(dirname(path), { recursive: true });
     media.copy?.();
     writeFileSync(path, `${JSON.stringify(json, null, 2)}\n`);
-    if (course) await saveCourse(course);
+    if (course) await saveData(course, courseFile(route.split("/")[0]));
     console.log(
       `${old ? "Replaced" : "Added"} content/${route}.json (key ${key})`,
     );

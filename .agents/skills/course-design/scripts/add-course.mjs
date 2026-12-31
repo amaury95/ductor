@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Adds a course, or a level to one, to src/data/course.ts and creates its COURSE.md and CONTENT.md.
+// Adds a course, or a level to one, to src/data/ and creates its COURSE.md and CONTENT.md.
 // Usage: node add-course.mjs <course>/<level> --name "Course name" --title "Level title" [--code AB]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -8,11 +8,12 @@ import { parseArgs } from "node:util";
 import {
   append,
   check,
-  courseTree,
+  courseFile,
+  coursePath,
   main,
-  property,
+  readData,
   root,
-  saveCourse,
+  saveData,
   withText,
 } from "../../tutoring/scripts/exercise.mjs";
 
@@ -30,8 +31,8 @@ await main(async () => {
 
   check(level, "Give one <course>/<level>, in lower case.");
   check(values.title, 'Give the level\'s title: --title "…"');
-  const { source, courses, languages } = courseTree();
-  const levels = property(courses, course);
+  const path = courseFile(course);
+  const { source, levels } = existsSync(path) ? readData(path) : {};
 
   check(
     !withText(levels, "id", level),
@@ -50,21 +51,34 @@ await main(async () => {
     topics: [],
   });
 
-  // `courses` comes after `languages` in the file, so it's edited first
-  await saveCourse(
-    levels
-      ? append(source, levels, entry)
-      : append(
-          append(
-            source,
-            { end: courses.end, elements: courses.properties },
-            `${JSON.stringify(course)}: [${entry}]`,
-          ),
-          languages,
-          JSON.stringify({ id: course, name: values.name }),
+  if (levels) await saveData(append(source, levels, entry), path);
+  else {
+    const { source, courses, languages } = readData(coursePath);
+    const name = course.replace(/-./g, (part) => part[1].toUpperCase());
+
+    mkdirSync(dirname(path), { recursive: true });
+    await saveData(
+      `import type { Level } from "../course.ts";\n\nconst levels: Level[] = [${entry}];\n\nexport default levels;\n`,
+      path,
+    );
+    // `courses` comes after `languages` in the file, so it's edited first
+    await saveData(
+      append(
+        append(
+          source,
+          { end: courses.end, elements: courses.properties },
+          name === course ? name : `${JSON.stringify(course)}: ${name}`,
         ),
-  );
-  console.log(`Added ${course}/${level} to src/data/course.ts`);
+        languages,
+        JSON.stringify({ id: course, name: values.name }),
+      ).replace(
+        /^(?!import |\/\/)/m,
+        `import ${name} from "./courses/${course}.ts";\n`,
+      ),
+      coursePath,
+    );
+  }
+  console.log(`Added ${course}/${level} to src/data/courses/${course}.ts`);
   const texts = { ...values, course, level };
 
   for (const file of [`${course}/COURSE.md`, `${course}/${level}/CONTENT.md`]) {

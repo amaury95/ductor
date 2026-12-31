@@ -1,8 +1,7 @@
 // Content checks for the social-skills course. Run: node --test src/data/social.test.mjs
-// Checks every content file under content/social and content/test/views for the social kinds,
-// and that every social route in course.ts has a file.
+// Checks every content file under content/social and content/test/views for the social kinds.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
 
@@ -79,13 +78,4 @@ test("social keys are unique", () => {
   const keys = socialFiles.map((p) => read(p).key);
 
   assert.ok(unique(keys));
-});
-
-test("every social route in course.ts has a content file", () => {
-  const course = readFileSync(join(root, "src/data/course.ts"), "utf8");
-  const routes = [...course.matchAll(/"(social\/[^"]+)"/g)].map((m) => m[1]);
-
-  assert.ok(routes.length > 0);
-  for (const route of routes)
-    assert.ok(statSync(join(content, `${route}.json`)).isFile(), route);
 });

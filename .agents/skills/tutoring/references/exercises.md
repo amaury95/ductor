@@ -1,6 +1,6 @@
 # Creating exercises
 
-Each type has a script. It checks the exercise, writes `content/<route>.json` and adds it to the course in `src/data/course.ts`. Never write these two by hand.
+Each type has a script. It checks the exercise, writes `content/<route>.json` and adds it to the course in `src/data/courses/<language>.ts`. Never write these two by hand.
 
 ## Choose a type
 

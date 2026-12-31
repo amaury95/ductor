@@ -7,7 +7,7 @@ What all courses share. A course's own `COURSE.md` adds to it. Where the two dif
 - A **level** has a goal: what the learner can do at the end.
 - A **topic** has a permanent name, its **new items** (the words, terms or ideas to learn) and one **target** (the rule or skill to master).
 - A topic tests only what it or earlier topics taught.
-- Take levels and topics in order. A topic exists if `src/data/course.ts` has it.
+- Take levels and topics in order. A topic exists if the course's file in `src/data/courses/` has it.
 
 ## Steps of a topic
 

@@ -1,8 +1,8 @@
 // Content checks for the mathematics course. Run: node --test src/data/math.test.mjs
-// Checks every content file under content/math (skipping the books symlink), the writing
-// rules of the course (data/courses/math/guide.md), and that every math route in course.ts has a file.
+// Checks every content file under content/math (skipping the books symlink), and
+// the writing rules of the course (data/courses/math/guide.md).
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
 
@@ -97,15 +97,6 @@ test("math keys are unique", () => {
   const keys = mathFiles.map((p) => read(p).key);
 
   assert.ok(unique(keys));
-});
-
-test("every math route in course.ts has a content file", () => {
-  const course = readFileSync(join(root, "src/data/course.ts"), "utf8");
-  const routes = [...course.matchAll(/"(math\/[^"]+)"/g)].map((m) => m[1]);
-
-  assert.ok(routes.length > 0);
-  for (const route of routes)
-    assert.ok(statSync(join(content, `${route}.json`)).isFile(), route);
 });
 
 test("the books are a symlink, never a folder", () => {

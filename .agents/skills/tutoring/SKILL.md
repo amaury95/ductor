@@ -13,7 +13,7 @@ $P brief            # every course and its pending exercise
 $P brief <course>   # one course: topics, weak skills, rules, reviews due
 ```
 
-A course is `<language>/<level>`, as in `src/data/course.ts`, and an exercise's route is `<course>/<topic>/<exercise>`. If a command says the store isn't set up, see [progress.md](references/progress.md).
+A course is `<language>/<level>`, as in `src/data/courses/<language>.ts`, and an exercise's route is `<course>/<topic>/<exercise>`. If a command says the store isn't set up, see [progress.md](references/progress.md).
 
 **Before you choose or write an exercise, read these three:**
 
@@ -29,7 +29,7 @@ A course is `<language>/<level>`, as in `src/data/course.ts`, and an exercise's 
 
 ## What you may change
 
-- **Course content:** files under `content/`, and the `languages` and `courses` data in `src/data/course.ts`, through the scripts
+- **Course content:** files under `content/`, and the course data in `src/data/course.ts` and `src/data/courses/`, through the scripts
 - **Progress:** `progress/`, through the scripts
 - **The course files,** `COURSE.md` and `CONTENT.md`, when the owner decides something about the course
 

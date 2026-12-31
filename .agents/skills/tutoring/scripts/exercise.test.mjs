@@ -27,29 +27,33 @@ after(() =>
   temp.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
 );
 
-const courseData = `export const courses: Record<string, unknown[]> = {
-  // A comment that must stay
-  es: [
-    {
-      id: "beginner",
-      title: "Beginner",
-      topics: [
-        {
-          id: "food",
-          title: "Food",
-          exercises: [
-            {
-              title: "Words",
-              route: "es/beginner/food/words",
-              date: "2026-01-01T00:00:00Z",
-            },
-          ],
-        },
-        { id: "travel", title: "Travel", exercises: [] },
-      ],
-    },
-  ],
-};
+const courseData = `import es from "./courses/es.ts";
+
+export const courses: Record<string, unknown[]> = { es };
+`;
+const levelData = `// A comment that must stay
+const levels: unknown[] = [
+  {
+    id: "beginner",
+    title: "Beginner",
+    topics: [
+      {
+        id: "food",
+        title: "Food",
+        exercises: [
+          {
+            title: "Words",
+            route: "es/beginner/food/words",
+            date: "2026-01-01T00:00:00Z",
+          },
+        ],
+      },
+      { id: "travel", title: "Travel", exercises: [] },
+    ],
+  },
+];
+
+export default levels;
 `;
 
 /** An empty project with a small course. */
@@ -57,9 +61,10 @@ function project() {
   const root = mkdtempSync(join(tmpdir(), "exercise-"));
 
   temp.push(root);
-  mkdirSync(join(root, "src/data"), { recursive: true });
+  mkdirSync(join(root, "src/data/courses"), { recursive: true });
   mkdirSync(join(root, "content"));
   writeFileSync(join(root, "src/data/course.ts"), courseData);
+  writeFileSync(join(root, "src/data/courses/es.ts"), levelData);
   writeFileSync(join(root, "recording.mp3"), "ID3");
   writeFileSync(join(root, "stories.epub"), "PK");
 
@@ -78,9 +83,8 @@ const run = (root, command) =>
   );
 /** Every exercise in a project's course. */
 const exercises = async (root) => {
-  const path = join(root, "src/data/course.ts");
   const { courses } = await import(
-    `${pathToFileURL(path).href}?${readFileSync(path).length}-${Date.now()}`
+    pathToFileURL(join(root, "src/data/course.ts")).href
   );
 
   return Object.values(courses)
@@ -128,7 +132,7 @@ test("every exercise type has a script and a guide, and the guide's example work
 
 test("an exercise goes at the end of its topic, and nothing else changes", () => {
   const root = project();
-  const path = join(root, "src/data/course.ts");
+  const path = join(root, "src/data/courses/es.ts");
   const before = readFileSync(path, "utf8");
   const { stderr } = run(root, typing(route, { items: [item] }));
   const lines = before.split("\n");
@@ -144,7 +148,7 @@ test("an exercise goes at the end of its topic, and nothing else changes", () =>
 
 test("mistakes are stopped before anything is written", () => {
   const root = project();
-  const path = join(root, "src/data/course.ts");
+  const path = join(root, "src/data/courses/es.ts");
   const before = readFileSync(path, "utf8");
 
   for (const [command, message] of [

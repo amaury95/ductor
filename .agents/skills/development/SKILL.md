@@ -48,7 +48,8 @@ Then look at the change in the browser, on desktop and phone widths. Try an exer
 ```text
 proto/                     exercise types, what is saved about them, and Assignment, which holds one of any type
 src/gen/                   generated from proto/; committed, never edited
-src/data/course.ts         the course tree
+src/data/course.ts         the list of courses, and the types of their data
+src/data/courses/          one file for each course: its levels, topics and exercises, changed by the scripts
 src/content/               where exercise files are stored on the device, and their type
 src/pages/                 one file for each page
 src/exercises/             one view for each type, Assignment, which picks the view, and Task, which loads the file
@@ -64,7 +65,7 @@ progress/                  the learner's progress, written by the tutoring skill
 .agents/skills/            all instructions, without anything about a single course
 ```
 
-How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>` in `course.ts` → `content/<route>.json`, downloaded once and kept offline → [assignment.ts](../../../src/utils/assignment.ts) turns it into an `Assignment` → [Assignment.tsx](../../../src/exercises/Assignment.tsx) renders the view for its type → the view saves progress under the file's `key`, on this device only.
+How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>` in `src/data/courses/<language>.ts` → `content/<route>.json`, downloaded once and kept offline → [assignment.ts](../../../src/utils/assignment.ts) turns it into an `Assignment` → [Assignment.tsx](../../../src/exercises/Assignment.tsx) renders the view for its type → the view saves progress under the file's `key`, on this device only.
 
 - **Write as little code as possible.** Use a library or something the project has before writing your own. Don't write code for one exercise type if it could work for all.
 - **Tests sit beside the code they test,** except checks of the content, which are in `src/data/` because `publish.mjs` runs them. Tests run TypeScript directly in Node, so what they import uses relative paths with `.ts`, and no JSX.

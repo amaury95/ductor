@@ -57,10 +57,18 @@ function project() {
         typing: { items: words },
       }),
     );
+  mkdirSync(join(root, "courses"));
   writeFileSync(
     join(root, "course.ts"),
-    `export const courses: Record<string, unknown[]> = { de: [{ id: "a1", title: "Beginner", topics: [{ id: "food", title: "Food", exercises: [
-      { title: "Words 1", route: "de/a1/food/words-1", date: "2026-01-02T00:00:00Z" }, { title: "Words 2", route: "de/a1/food/words-2", date: "2026-01-01T00:00:00Z" }] }] }] };`,
+    'import de from "./courses/de.ts";\n\nexport const courses = { de };\n',
+  );
+  writeFileSync(
+    join(root, "courses/de.ts"),
+    `const levels: unknown[] = [{ id: "a1", title: "Beginner", topics: [{ id: "food", title: "Food", exercises: [
+      { title: "Words 1", route: "de/a1/food/words-1", date: "2026-01-02T00:00:00Z" }, { title: "Words 2", route: "de/a1/food/words-2", date: "2026-01-01T00:00:00Z" }] }] }];
+
+export default levels;
+`,
   );
   mkdirSync(join(root, "data/courses/de"), { recursive: true });
   writeFileSync(
@@ -306,7 +314,7 @@ test("a decision needs a reason and an exercise that exists, and shows in the in
   );
   // The home page shows the exercise with the latest date
   const dates = [
-    ...readFileSync(join(dir, "../course.ts"), "utf8").matchAll(
+    ...readFileSync(join(dir, "../courses/de.ts"), "utf8").matchAll(
       /date: "([^"]+)"/g,
     ),
   ].map((match) => match[1]);
@@ -648,7 +656,7 @@ test("stored progress names its exercise", () => {
 /** Adds an exercise of another type to the project's course. */
 function addExercise({ dir }, name, content) {
   const root = dirname(dir);
-  const course = join(root, "course.ts");
+  const course = join(root, "courses/de.ts");
 
   writeFileSync(
     join(root, `content/de/a1/food/${name}.json`),
