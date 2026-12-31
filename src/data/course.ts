@@ -42,7 +42,7 @@ export const languages = [
   { id: "social", name: "Social skills" },
   { id: "math", name: "Mathematics" },
   { id: "test", name: "Test" },
-  { id: "coding", name: "Coding interview" },
+  { id: "coding", name: "Competitive programming" },
 ];
 
 /** The levels of each course, from its file in courses/. */
