@@ -33,8 +33,12 @@ export default function FlipCard({
         )}
       >
         <article
+          // Hidden once the card is edge-on: some browsers keep showing buttons through the back
           className={practiceCard({
-            class: "col-start-1 row-start-1 min-w-0 backface-hidden",
+            class: [
+              "col-start-1 row-start-1 min-w-0 backface-hidden",
+              back && "invisible transition-[visibility] duration-210",
+            ],
           })}
           inert={Boolean(back)}
         >
