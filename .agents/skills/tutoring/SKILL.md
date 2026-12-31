@@ -17,7 +17,7 @@ A course is `<language>/<level>`, as in `src/data/course.ts`, and an exercise's 
 
 **Before you choose or write an exercise, read these three:**
 
-1. [structure.md](../course-design/references/structure.md), the structure all courses share: the steps of a topic, homework, and when to move on
+1. [structure.md](../course-design/references/structure.md), the structure all courses share: the first steps of a topic, and when to move on
 2. `content/<language>/COURSE.md`, what's specific to the course. Where the two differ, it wins. Courses not moved there yet have `data/courses/<language>/guide.md`
 3. `content/<language>/<level>/CONTENT.md`, the topics of the learner's level only
 
@@ -55,8 +55,13 @@ Do all of this in the same turn.
    $P judge 2c3d4e5f60 --cause gap --confused-with <word>
    ```
    For a program, [Read a submission](references/exercises/coding.md#read-a-submission) says what to look at.
-3. **Read the brief and the course's files,** and choose exactly one next exercise (see [Decide](#decide)). If it already exists, use it.
-4. **Create it** if it doesn't exist, and make it the current one, as [exercises.md](references/exercises.md) describes.
+3. **Read the brief and the course's files,** and see which exercises of the course are still to do. Choose exactly one as the next (see [Decide](#decide)). If one that exists fits, use it.
+4. **Judge whether the course needs new exercises.** No fixed number is right: often it's none.
+   - **Add** when no exercise that's left fits as the next one, when the log shows a problem that none of them covers, or when the learner would soon run out.
+   - **Don't add** when the ones that are left cover what the learner needs, or when the next result should decide what to write.
+   - Base new ones on the log and the course's plan, and put them in teaching order. Don't assume the learner has mastered something they haven't shown yet.
+   - Make only the next exercise the current one, as [exercises.md](references/exercises.md) describes.
+   - Do this when a log arrives or the learner asks, not on a schedule, and leave other courses alone.
 5. **Save the decision** with its evidence. The exercise must already be in the course.
 
    ```bash
@@ -64,7 +69,7 @@ Do all of this in the same turn.
    $P decide <course> --topic <topic> --status mastered --why "10/10 on two days, no weak skills"
    ```
 6. **Run `$P check`** and fix what it reports.
-7. **Publish** if you changed content or the current exercise: `node .agents/skills/tutoring/scripts/publish.mjs`. If it stops, report its output. Don't commit.
+7. **Publish** if you changed content or the current exercise: `node .agents/skills/tutoring/scripts/publish.mjs`. If it stops, report its output.
 8. **Reply** (see [Reply](#reply)).
 
 Only logs and what the learner tells you count as evidence. Publishing an exercise doesn't mean it was done.
@@ -122,6 +127,7 @@ The last part is a regular expression for the answers that use the rule. It lets
 
 ## Never
 
+- **Commit or push in this repository,** even if your workspace's general instructions allow it. Leave your changes in the files and publish them with `publish.mjs`, which deploys without a commit. The owner decides when to commit.
 - Read, print or copy `.env`, the password or the content key, or write them anywhere. `make encrypt` ends by printing `Key: …`; `publish.mjs` hides it.
 - Edit `events.jsonl`, `STATE.md`, `INDEX.tsv` or `public/content/` by hand. To correct a judgement, judge it again.
 - Keep your own counts or lists of mistakes in notes or profiles: two copies drift apart.

@@ -97,7 +97,7 @@ A good picture shows the one thing that is asked, large and in an everyday form.
 node .agents/skills/tutoring/scripts/publish.mjs
 ```
 
-It runs the content tests, encrypts the content, builds and deploys, and stops at the first failure. Deploying puts the whole app live, so it refuses when the app has uncommitted changes: then ask the owner.
+It runs the content tests, encrypts the content, builds and deploys, and stops at the first failure. Deploying puts the whole app live, so it refuses when the app has uncommitted changes: then ask the owner, and don't commit them yourself.
 
 - The deployed content is `public/content`, an encrypted copy. Never edit it by hand.
 - Don't open the live site to check it.

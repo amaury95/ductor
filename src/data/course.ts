@@ -36,6 +36,7 @@ export const languages = [
   { id: "social", name: "Social skills" },
   { id: "math", name: "Mathematics" },
   { id: "test", name: "Test" },
+  { id: "coding", name: "Coding interview" },
 ];
 
 export const courses: Record<string, Level[]> = {
@@ -370,6 +371,18 @@ export const courses: Record<string, Level[]> = {
               title: "Sentence builder · Who sees and takes what?",
               route:
                 "de/a1/accusative-pronouns-and-common-verbs/sentence-builder",
+            },
+            {
+              title: "Vocabulary 3 · Everyday things",
+              route: "de/a1/accusative-pronouns-and-common-verbs/vocabulary-3",
+            },
+            {
+              title: "Vocabulary 4 · Everyday things recall",
+              route: "de/a1/accusative-pronouns-and-common-verbs/vocabulary-4",
+            },
+            {
+              title: "Homework 1 · What do they take and see?",
+              route: "de/a1/accusative-pronouns-and-common-verbs/homework-1",
             },
           ],
         },
@@ -1685,6 +1698,41 @@ export const courses: Record<string, Level[]> = {
           ],
         },
       ],
+    },
+  ],
+  coding: [
+    {
+      id: "arrays",
+      code: "M1",
+      title: "Module 1 · Arrays and pointers",
+      topics: [
+        {
+          id: "starting-test",
+          title: "Starting test",
+          exercises: [
+            {
+              title: "Starting test 1 · Signal matches",
+              route: "coding/arrays/starting-test/coding-1",
+              date: "2026-12-30T23:56:57Z",
+            },
+            {
+              title: "Starting test 2 · Cargo limit",
+              route: "coding/arrays/starting-test/coding-2",
+              date: "2026-12-31T00:27:03Z",
+            },
+            {
+              title: "Starting test 3 · Gate inspection",
+              route: "coding/arrays/starting-test/coding-3",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "sequences",
+      code: "M2",
+      title: "Module 2 · Windows, sums and stacks",
+      topics: [],
     },
   ],
 };
