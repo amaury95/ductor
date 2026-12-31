@@ -1,26 +1,28 @@
 import type { JsonValue } from "@bufbuild/protobuf";
 import type { Attempt } from "@/gen/exercises/progress/v1/progress_pb";
 
-import { fromJson, toJson } from "@bufbuild/protobuf";
+import { toJson } from "@bufbuild/protobuf";
 import { useStorage } from "@amauryuh/data";
 import { useMemo } from "react";
 
-import { addLogs, isFinished, newAttempt, type NewLog } from "./progress";
-
+import {
+  addLogs,
+  isFinished,
+  newAttempt,
+  readProgress,
+  type NewLog,
+} from "@/utils/progress";
 import { ProgressSchema } from "@/gen/exercises/progress/v1/progress_pb";
-
-const read = (saved: JsonValue) =>
-  fromJson(ProgressSchema, saved, { ignoreUnknownFields: true });
 
 /** The learner's progress on the open exercise, whatever its type, and the means to add to it. */
 export function useProgress() {
   const { value, set } = useStorage<JsonValue>();
-  const { attempts } = useMemo(() => read(value), [value]);
+  const { attempts } = useMemo(() => readProgress(value), [value]);
   const attempt = attempts[attempts.length - 1];
 
   const change = (edit: (attempts: Attempt[]) => void) =>
     set((current) => {
-      const progress = read(current);
+      const progress = readProgress(current);
 
       edit(progress.attempts);
 

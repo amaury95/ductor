@@ -7,7 +7,7 @@ export type Exercise = {
   route: string;
   /**
    * When it was added, or last chosen as the one to do now. An ISO 8601 date-time with a time
-   * zone, e.g. "2026-12-27T23:53:34Z". The home page shows the exercise with the latest date.
+   * zone, e.g. "2026-12-27T23:53:34Z". The latest date says which course the home page opens.
    */
   date: string;
 };
@@ -2067,69 +2067,3 @@ export const courses: Record<string, Level[]> = {
     },
   ],
 };
-
-/** Finds an exercise and where it sits in its course. */
-export function findExercise(route: string) {
-  for (const [language, levels] of Object.entries(courses))
-    for (const level of levels)
-      for (const topic of level.topics)
-        for (const exercise of topic.exercises)
-          if (exercise.route === route)
-            return { language, level, topic, exercise };
-
-  return undefined;
-}
-
-/** The link to the exercise after this one in its course, or null after the last. */
-export function nextLink(route: string) {
-  const found = findExercise(route);
-
-  if (!found) return null;
-  const exercises = courses[found.language]
-    .flatMap((level) => level.topics)
-    .flatMap((topic) => topic.exercises);
-  const next = exercises[exercises.indexOf(found.exercise) + 1];
-
-  return next ? `/task/${next.route}` : null;
-}
-
-const isoDateTime =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-
-/** Milliseconds since the epoch for a valid ISO date-time with a time zone, else undefined. */
-export function parseExerciseDate(date: string) {
-  if (!isoDateTime.test(date)) return undefined;
-  const time = Date.parse(date);
-
-  return Number.isFinite(time) ? time : undefined;
-}
-
-/**
- * Every exercise whose date is the latest valid date in the data, in course order.
- * Invalidly dated exercises are never included.
- */
-export function latestExercises(data: Record<string, Level[]> = courses) {
-  let latest = -Infinity;
-  let found: {
-    language: string;
-    level: Level;
-    topic: Topic;
-    exercise: Exercise;
-  }[] = [];
-
-  for (const [language, levels] of Object.entries(data))
-    for (const level of levels)
-      for (const topic of level.topics)
-        for (const exercise of topic.exercises) {
-          const time = parseExerciseDate(exercise.date);
-
-          if (time === undefined || time < latest) continue;
-          if (time > latest) {
-            latest = time;
-            found = [];
-          }
-          found.push({ language, level, topic, exercise });
-        }
-
-  return found;
-}

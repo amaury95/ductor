@@ -1,5 +1,5 @@
-import type { PracticeOutcome } from "@/exercises/practice";
-import type { Counts } from "@/exercises/progress";
+import type { PracticeOutcome } from "@/utils/practice";
+import type { Counts } from "@/utils/progress";
 
 /** Interface text of the shared practice components, in the language a view is shown in. */
 export type PracticeLabels = {

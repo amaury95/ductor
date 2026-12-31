@@ -1,11 +1,11 @@
-import type { Gap } from "@/exercises/gaps";
+import type { Gap } from "@/utils/gaps";
 
 import clsx from "clsx";
 import { useEffect, useRef } from "react";
 
 import { practiceCard } from "./practiceCard";
 
-import { gapParts } from "@/exercises/gaps";
+import { gapParts } from "@/utils/gaps";
 
 /** A text whose gaps are buttons, scrolled to the active one. Right and wrong only show once revealed. */
 export default function GappedText({

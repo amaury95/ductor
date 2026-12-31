@@ -81,7 +81,7 @@ Deploy the view before any content that uses it: older versions show "This app c
 
 Before you write something, look at what views already share:
 
-- [practice.ts](../../../../src/exercises/practice.ts): the queue and retry rules, answer matching, and the word diff
+- [practice.ts](../../../../src/utils/practice.ts): the queue and retry rules, answer matching, and the word diff
 - [components/practice/](../../../../src/components/practice/): the card that turns over, progress, headings, answer comparison, letter keys, footer, round end, gaps, and **See results**, which ends the attempt
 - [SeedProvider.tsx](../../../../src/providers/SeedProvider.tsx) and [sortBySeed.ts](../../../../src/utils/sortBySeed.ts): a random order that stays the same between renders
 - [LoadingBody.tsx](../../../../src/components/LoadingBody.tsx): the spinner while saved progress loads

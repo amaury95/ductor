@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
 
-import { readAssignment } from "../content/assignment.ts";
+import { readAssignment } from "../utils/assignment.ts";
 
 const root = new URL("../../", import.meta.url).pathname;
 const content = join(root, "content");
@@ -43,7 +43,8 @@ const checks = {
     assert.ok(unique(d.items.map((i) => i.id)), "unique item ids");
     for (const item of d.items) {
       assert.ok(text(item.context) && text(item.note), item.id);
-      for (const o of item.options) assert.ok(text(o.text) && text(o.note), `${item.id}: ${o.text}`);
+      for (const o of item.options)
+        assert.ok(text(o.text) && text(o.note), `${item.id}: ${o.text}`);
     }
   },
 };
@@ -53,7 +54,11 @@ const testFiles = files(join(content, "test", "views")).filter((path) => {
   const { key, content: exercise } = read(path);
 
   // The German test exercises aren't written to the social rules
-  return !key.startsWith("de.") && exercise.case !== "explanation" && exercise.case in checks;
+  return (
+    !key.startsWith("de.") &&
+    exercise.case !== "explanation" &&
+    exercise.case in checks
+  );
 });
 
 for (const path of [...socialFiles, ...testFiles]) {

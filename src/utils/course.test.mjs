@@ -1,11 +1,11 @@
-// Checks the home page's "latest tasks" selector and the links to the next exercise. Run: node --test src/data/latest.test.mjs
+// Checks which course the home page opens and the links to the next exercise. Run: node --test src/utils/course.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { courses } from "../data/course.ts";
 import {
-  courses,
   findExercise,
-  latestExercises,
+  latestCourse,
   nextLink,
   parseExerciseDate,
 } from "./course.ts";
@@ -13,7 +13,6 @@ import {
 const course = (...exercises) => ({
   xx: [{ id: "a1", title: "A1", topics: [{ id: "t", title: "T", exercises }] }],
 });
-const routes = (found) => found.map((f) => f.exercise.route);
 
 test("parseExerciseDate accepts ISO date-times with a time zone only", () => {
   assert.equal(
@@ -35,35 +34,25 @@ test("parseExerciseDate accepts ISO date-times with a time zone only", () => {
     assert.equal(parseExerciseDate(bad), undefined, bad);
 });
 
-test("no exercises gives no latest exercises", () => {
-  assert.deepEqual(latestExercises(course()), []);
-  assert.deepEqual(latestExercises({}), []);
-});
-
-test("returns every exercise sharing the maximum valid date, in course order", () => {
-  const found = latestExercises(
-    course(
-      { title: "old", route: "old", date: "2026-01-01T00:00:00Z" },
-      { title: "new1", route: "new1", date: "2026-02-01T00:00:00Z" },
-      { title: "bad", route: "bad", date: "2099-01-01" },
-      { title: "new2", route: "new2", date: "2026-02-01T01:00:00+01:00" },
+test("the home page opens the course with the latest date, in its own order", () => {
+  const exercise = (route, date) => ({ route, date });
+  const found = latestCourse({
+    ...course(
+      exercise("a", "2026-02-01T00:00:00Z"),
+      exercise("b", "2026-01-01T00:00:00Z"),
     ),
+    yy: course(
+      exercise("c", "2026-01-15T00:00:00Z"),
+      exercise("bad", "2099-01-01"),
+    ).xx,
+    empty: [],
+  });
+
+  assert.deepEqual(
+    found.map(({ route }) => route),
+    ["a", "b"],
   );
-
-  assert.deepEqual(routes(found), ["new1", "new2"]);
-  assert.equal(found[0].language, "xx");
-  assert.equal(found[0].topic.id, "t");
-});
-
-test("every exercise has a valid date, and the home page has an exercise", () => {
-  const exercises = Object.values(courses)
-    .flat()
-    .flatMap((level) => level.topics)
-    .flatMap((topic) => topic.exercises);
-
-  for (const { route, date } of exercises)
-    assert.ok(date && parseExerciseDate(date), route);
-  assert.ok(latestExercises().length > 0);
+  assert.deepEqual(latestCourse({}), []);
 });
 
 test("dated exercises are still found by their task route", () => {

@@ -1,4 +1,4 @@
-import type { PracticeOutcome } from "@/exercises/practice";
+import type { PracticeOutcome } from "@/utils/practice";
 import type { PracticeLabels } from "./labels";
 
 import clsx from "clsx";

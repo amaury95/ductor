@@ -4,7 +4,7 @@ import { EditorState } from "@codemirror/state";
 import { vscodeDark, vscodeLight } from "@uiw/codemirror-theme-vscode";
 import CodeMirror from "@uiw/react-codemirror";
 
-import { useDark } from "@/theme";
+import { useDark } from "@/hooks/useTheme";
 
 /** Learners write the code themselves: text can't be pasted or dropped in. */
 const noPaste = EditorState.transactionFilter.of((transaction) =>

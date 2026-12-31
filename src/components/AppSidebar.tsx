@@ -6,19 +6,12 @@ import { useDownload } from "@amauryuh/data";
 import { Layout, useScroller } from "@amauryuh/ui";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
-import {
-  navKey,
-  openKeys,
-  pagePath,
-  setNavPath,
-  setOpen,
-  useNavPath,
-  type NavPath,
-} from "@/components/navPath";
+import { setNavPath, setOpen, useNavPath } from "@/hooks/useNavPath";
+import { navKey, openKeys, pagePath, type NavPath } from "@/utils/navPath";
 import CourseSelect from "@/components/CourseSelect";
 import Logo from "@/components/Logo";
 import StorageCard from "@/components/StorageCard";
-import { contentUrl } from "@/content/storage";
+import { contentUrl } from "@/utils/urls";
 import {
   courses,
   languages,

@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 
 import { en as labels } from "./labels";
 
-import { useProgress } from "@/exercises/useProgress";
+import { useProgress } from "@/hooks/useProgress";
 
 /** Ends the attempt, which opens the summary. */
 export default function SeeResults({ variant }: { variant?: "ghost" }) {

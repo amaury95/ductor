@@ -82,3 +82,7 @@ export async function runTest(
     }),
   };
 }
+
+/** How many tests a program passed. */
+export const passed = (runs: TestRun[]) =>
+  runs.filter(({ result }) => result.verdict === TestVerdict.ACCEPTED).length;

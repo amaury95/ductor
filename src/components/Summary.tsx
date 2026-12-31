@@ -7,8 +7,8 @@ import { en as labels } from "@/components/practice/labels";
 import NextButton from "@/components/practice/NextButton";
 import { practiceCard } from "@/components/practice/practiceCard";
 import TestResults from "@/components/practice/TestResults";
-import { answerOf, countResults, itemOf, latest } from "@/exercises/progress";
-import { useProgress } from "@/exercises/useProgress";
+import { answerOf, countResults, itemOf, latest } from "@/utils/progress";
+import { useProgress } from "@/hooks/useProgress";
 import { TestVerdict } from "@/gen/exercises/coding/v1/logs_pb";
 import { Result } from "@/gen/exercises/progress/v1/progress_pb";
 

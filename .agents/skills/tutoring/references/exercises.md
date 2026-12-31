@@ -54,7 +54,9 @@ The order of the course decides that and nothing else: exercises hold no link to
 
 ## The home page
 
-It shows the exercise with the latest date. Every exercise has one, and the scripts set it, so never write dates yourself: a new exercise gets the time it was added, and `decide <course> --next <route>` gives the chosen one the current time. **So always [save the decision](../SKILL.md#when-a-log-arrives) after adding exercises,** or the home page shows the last one you added.
+It opens the course with the latest date, at the first exercise the learner hasn't finished after the last one they have. So **the order of a course is the order in which it's done.** If the next exercise is one they already finished, the home page can't show it: give its link in your reply.
+
+Every exercise has a date and the scripts set it, so never write one yourself. A new exercise gets the time it was added, and `decide <course> --next <route>` gives the chosen one the current time, which brings its course to the home page.
 
 ## Writing rules for every type
 

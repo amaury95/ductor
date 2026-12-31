@@ -2,7 +2,7 @@ import type { PracticeLabels } from "./labels";
 
 import clsx from "clsx";
 
-import { diffWords } from "@/exercises/practice";
+import { diffWords } from "@/utils/practice";
 
 /**
  * A wrong typed answer next to the expected one, word by word: wrong words struck

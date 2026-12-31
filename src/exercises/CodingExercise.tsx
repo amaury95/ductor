@@ -15,22 +15,18 @@ import {
 } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import { savedCode } from "./coding";
-import { useProgress } from "./useProgress";
-
+import { savedCode } from "@/utils/coding";
+import { useProgress } from "@/hooks/useProgress";
 import CodeEditor from "@/components/coding/CodeEditor";
 import ProblemPanel, { Problem } from "@/components/coding/ProblemPanel";
-import TestResults, { shorten } from "@/components/practice/TestResults";
-import { TestVerdict } from "@/gen/exercises/coding/v1/logs_pb";
+import TestResults from "@/components/practice/TestResults";
 import { Result } from "@/gen/exercises/progress/v1/progress_pb";
-import { DEFAULT_LIMIT_MS, runTest } from "@/python/judge";
+import { DEFAULT_LIMIT_MS, passed, runTest } from "@/python/judge";
 import { startPython } from "@/python/python";
+import { shorten } from "@/utils/format";
 
 /** How long after the last key the code is saved. */
 const SAVE_AFTER_MS = 500;
-
-const passed = (runs: TestRun[]) =>
-  runs.filter(({ result }) => result.verdict === TestVerdict.ACCEPTED).length;
 
 /** Solve a problem in Python. Coding needs a keyboard, so a phone only shows the problem. */
 export default function CodingExercise({ content }: ExerciseProps<Coding>) {

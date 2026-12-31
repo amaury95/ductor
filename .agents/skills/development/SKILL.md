@@ -48,12 +48,14 @@ Then look at the change in the browser, on desktop and phone widths. Try an exer
 ```text
 proto/                     exercise types, what is saved about them, and Assignment, which holds one of any type
 src/gen/                   generated from proto/; committed, never edited
-src/data/course.ts         the course tree, and which exercise the home page shows
-src/content/               reading, decrypting and storing exercise files
-src/exercises/             one view for each type, and the logic they share
+src/data/course.ts         the course tree
+src/content/               where exercise files are stored on the device, and their type
+src/exercises/             one view for each type, and nothing else
 src/python/                runs and tests the programs of coding exercises
 src/components/            shared components; practice/ has those for practice views
-src/providers/ hooks/ utils/
+src/providers/             contexts
+src/hooks/                 every hook, one file each
+src/utils/                 every other helper function, grouped by subject
 content/                   the exercises and the course files (*.md), ignored by git
 public/content/            their encrypted copy, deployed but ignored by git
 data/                      source books and their index, ignored by git
@@ -61,9 +63,10 @@ progress/                  the learner's progress, written by the tutoring skill
 .agents/skills/            all instructions, without anything about a single course
 ```
 
-How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>` in `course.ts` → `content/<route>.json`, downloaded once and kept offline → [assignment.ts](../../../src/content/assignment.ts) turns it into an `Assignment` → [Assignment.tsx](../../../src/exercises/Assignment.tsx) renders the view for its type → the view saves progress under the file's `key`, on this device only.
+How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>` in `course.ts` → `content/<route>.json`, downloaded once and kept offline → [assignment.ts](../../../src/utils/assignment.ts) turns it into an `Assignment` → [Assignment.tsx](../../../src/exercises/Assignment.tsx) renders the view for its type → the view saves progress under the file's `key`, on this device only.
 
 - **Write as little code as possible.** Use a library or something the project has before writing your own. Don't write code for one exercise type if it could work for all.
+- **Keep helpers out of views, components and data files.** A hook goes in `src/hooks/`, any other function in `src/utils/`, in the file for its subject if there is one. Only a constant or function that makes no sense outside its component stays there. Programs of coding exercises are the exception: all of it is in `src/python/`.
 - **Tests sit beside the code they test.** They run TypeScript directly in Node, so what they import uses relative paths with `.ts`, and no JSX.
 - **Write every context like [NextLinkProvider.tsx](../../../src/providers/NextLinkProvider.tsx):** one file in `src/providers/` with the context, its one-line `use…` hook and its provider.
 - **Use HeroUI v3 components** for controls. Text in the language being learned has the `font-word` class.
@@ -80,7 +83,7 @@ How an exercise gets on screen: the route `<language>/<level>/<topic>/<exercise>
 
 ## Encryption
 
-`make encrypt` encrypts `content/` into `public/content/` with the password in `.env`. The salt and iteration count in [encryption.ts](../../../src/content/encryption.ts) must match those of `toolbox encrypt recursive`.
+`make encrypt` encrypts `content/` into `public/content/` with the password in `.env`. The salt and iteration count in [encryption.ts](../../../src/utils/encryption.ts) must match those of `toolbox encrypt recursive`.
 
 - **Never read, print or copy `.env` or the password.** `make encrypt` ends by printing `Key: …`, which is a secret too: hide it with `make encrypt 2>&1 | grep -v -i key`.
 - **Symlinks are skipped,** which keeps the source books off the site. Never replace the `books` symlinks with real folders.

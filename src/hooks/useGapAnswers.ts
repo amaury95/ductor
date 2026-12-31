@@ -1,10 +1,10 @@
-import type { Gap } from "@/exercises/gaps";
+import type { Gap } from "@/utils/gaps";
 
 import { useState } from "react";
 
-import { gapAnswers, nextEmptyGap } from "@/exercises/gaps";
-import { countResults, type NewLog } from "@/exercises/progress";
-import { useProgress } from "@/exercises/useProgress";
+import { gapAnswers, nextEmptyGap } from "@/utils/gaps";
+import { countResults, type NewLog } from "@/utils/progress";
+import { useProgress } from "@/hooks/useProgress";
 import { Result } from "@/gen/exercises/progress/v1/progress_pb";
 
 const chosen = (

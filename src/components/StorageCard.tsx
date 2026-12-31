@@ -1,9 +1,10 @@
-import { useState } from "react";
 import { HardDrive } from "@gravity-ui/icons";
 import { Disclosure, Label, Meter } from "@heroui/react";
 import { formatBytes, useDownloads } from "@amauryuh/data";
 import { Layout } from "@amauryuh/ui";
 import { Link } from "react-router-dom";
+
+import { useExpanded } from "@/hooks/useExpanded";
 
 /** Space the downloaded contents take, out of what the browser allows this app. */
 function StorageMeter() {
@@ -33,31 +34,6 @@ function StorageMeter() {
       </Meter.Track>
     </Meter>
   );
-}
-
-const expandedKey = "storage-card-expanded";
-
-/** Collapsed by default; the choice is saved per device, like the theme. */
-function useExpanded() {
-  const [expanded, setExpanded] = useState(() => {
-    try {
-      return localStorage.getItem(expandedKey) === "true";
-    } catch {
-      return false;
-    }
-  });
-
-  const choose = (next: boolean) => {
-    try {
-      if (next) localStorage.setItem(expandedKey, "true");
-      else localStorage.removeItem(expandedKey);
-    } catch {
-      // Storage blocked: the choice still applies until the page reloads
-    }
-    setExpanded(next);
-  };
-
-  return [expanded, choose] as const;
 }
 
 /** The sidebar footer: where progress is kept, and below it what can be collapsed. */

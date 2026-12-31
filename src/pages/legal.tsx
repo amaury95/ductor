@@ -5,7 +5,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import PageNavigation from "@/components/PageNavigation";
-import { markdownComponents } from "@/exercises/ExplanationExercise";
+import { markdownComponents } from "@/components/markdownComponents";
 
 const updated = "30 December 2026";
 

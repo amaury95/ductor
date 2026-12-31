@@ -5,7 +5,7 @@ import { Button, Drawer } from "@heroui/react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { markdownComponents } from "@/exercises/ExplanationExercise";
+import { markdownComponents } from "@/components/markdownComponents";
 
 const components: Components = {
   ...markdownComponents("en"),

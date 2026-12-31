@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import { toJson } from "@bufbuild/protobuf";
 
-import { readAssignment } from "../content/assignment.ts";
+import { readAssignment } from "../utils/assignment.ts";
 import { AssignmentSchema } from "../gen/assignment/v1/assignment_pb.ts";
 
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));

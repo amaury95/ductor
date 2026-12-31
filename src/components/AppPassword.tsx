@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { useEffect, useState } from "react";
 
-import { storedKey } from "@/content/encryption";
+import { storedKey } from "@/utils/encryption";
 import PasswordPage from "@/pages/password";
 
 /** Renders its children with the saved content key, or asks for the password first. */

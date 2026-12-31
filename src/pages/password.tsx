@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 
 import Logo from "@/components/Logo";
-import { unlockContent } from "@/content/encryption";
+import { unlockContent } from "@/utils/encryption";
 import { PrivacyPage, TermsPage } from "@/pages/legal";
 
 function PasswordForm({

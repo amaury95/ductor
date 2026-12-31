@@ -1,6 +1,4 @@
-import { useSyncExternalStore } from "react";
-
-import { findExercise } from "@/data/course";
+import { findExercise } from "./course";
 
 /**
  * The one open branch of the sidebar, as ids from the root: [language, level, topic].
@@ -8,24 +6,6 @@ import { findExercise } from "@/data/course";
  * starts empty with everything folded.
  */
 export type NavPath = readonly string[];
-
-let navPath: NavPath = [];
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-
-  return () => listeners.delete(listener);
-}
-
-export function useNavPath(): NavPath {
-  return useSyncExternalStore(subscribe, () => navPath);
-}
-
-export function setNavPath(path: NavPath) {
-  navPath = path;
-  listeners.forEach((listener) => listener());
-}
 
 export function isOpen(path: NavPath, item: NavPath) {
   return item.length <= path.length && item.every((id, i) => path[i] === id);
@@ -39,12 +19,6 @@ export function navKey(item: NavPath) {
 /** The keys of every item on the path: the expanded keys of the disclosure group around them. */
 export function openKeys(path: NavPath) {
   return path.map((_, i) => navKey(path.slice(0, i + 1)));
-}
-
-/** Opening an item closes every other branch; closing it also closes what's inside it. */
-export function setOpen(item: NavPath, open: boolean) {
-  if (open) setNavPath(item);
-  else if (isOpen(navPath, item)) setNavPath(item.slice(0, -1));
 }
 
 /** The branch holding the page at `pathname`: an exercise's topic, or nothing elsewhere. */

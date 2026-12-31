@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { useGapAnswers } from "@/hooks/useGapAnswers";
-import type { Gap } from "@/exercises/gaps";
+import type { Gap } from "@/utils/gaps";
 
 import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";

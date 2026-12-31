@@ -3,7 +3,7 @@ import type { ComponentType, SVGProps } from "react";
 import { Display, Moon, Sun } from "@gravity-ui/icons";
 import { buttonVariants, Dropdown, Label } from "@heroui/react";
 
-import { useTheme, type Theme } from "@/theme";
+import { useTheme, type Theme } from "@/hooks/useTheme";
 
 const options: {
   id: Theme;

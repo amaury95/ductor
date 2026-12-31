@@ -1,4 +1,4 @@
-// Checks what the gap exercises work out from their text. Run: node --test src/exercises/gaps.test.mjs
+// Checks what the gap exercises work out from their text. Run: node --test src/utils/gaps.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

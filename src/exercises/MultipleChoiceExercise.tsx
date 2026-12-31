@@ -4,7 +4,7 @@ import type {
   MultipleChoiceItem,
   MultipleChoiceOption,
 } from "@/gen/exercises/choice/v1/multiple_choice_pb";
-import type { PracticeOutcome } from "./practice";
+import type { PracticeOutcome } from "@/utils/practice";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
@@ -12,10 +12,9 @@ import { Check, Xmark } from "@gravity-ui/icons";
 import { Button, Kbd } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import { itemsLeft, resultOf } from "./practice";
-import { countResults } from "./progress";
-import { useProgress } from "./useProgress";
-
+import { itemsLeft, resultOf } from "@/utils/practice";
+import { countResults } from "@/utils/progress";
+import { useProgress } from "@/hooks/useProgress";
 import AttemptFooter from "@/components/practice/AttemptFooter";
 import { en as labels } from "@/components/practice/labels";
 import OptionButton from "@/components/practice/OptionButton";

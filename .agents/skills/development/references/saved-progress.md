@@ -39,7 +39,7 @@ const open = (letter: string) =>
   add({ data: { case: "letterViewed", value: { letter } } });
 ```
 
-[useProgress()](../../../../src/exercises/useProgress.ts) returns:
+[useProgress()](../../../../src/hooks/useProgress.ts) returns:
 
 - `logs`: those of the last attempt. `attempts` has all of them
 - `add(...logs)`: adds to the last attempt, shows the result at once and saves in the background. An attempt that is finished stays as it is
@@ -48,7 +48,7 @@ const open = (letter: string) =>
 
 The views render only once progress has been read, so they need no loading state for it.
 
-[progress.ts](../../../../src/exercises/progress.ts) has what works on logs of any type, such as `latest` and `countResults`. What only one kind of exercise works out is in a file of its own: `itemsLeft` in [practice.ts](../../../../src/exercises/practice.ts), `gapAnswers` in [gaps.ts](../../../../src/exercises/gaps.ts) and `savedCode` in [coding.ts](../../../../src/exercises/coding.ts).
+[progress.ts](../../../../src/utils/progress.ts) has what works on logs of any type, such as `latest` and `countResults`. What only one kind of exercise works out is in a file of its own: `itemsLeft` in [practice.ts](../../../../src/utils/practice.ts), `gapAnswers` in [gaps.ts](../../../../src/utils/gaps.ts) and `savedCode` in [coding.ts](../../../../src/utils/coding.ts).
 
 ## Log something new
 

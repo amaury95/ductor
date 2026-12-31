@@ -1,7 +1,7 @@
-import type { MessageInitShape } from "@bufbuild/protobuf";
+import type { JsonValue, MessageInitShape } from "@bufbuild/protobuf";
 import type { Attempt, Log } from "../gen/exercises/progress/v1/progress_pb.ts";
 
-import { create } from "@bufbuild/protobuf";
+import { create, fromJson } from "@bufbuild/protobuf";
 import { timestampNow } from "@bufbuild/protobuf/wkt";
 
 // Relative with its extension, so the tests can run this file directly in Node
@@ -32,6 +32,10 @@ export const newAttempt = () =>
 /** An exercise that nobody has worked on yet. `id` is its key. */
 export const newProgress = (id: string) =>
   create(ProgressSchema, { id, attempts: [newAttempt()] });
+
+/** Progress as it's saved. It may hold fields of another version. */
+export const readProgress = (saved: JsonValue) =>
+  fromJson(ProgressSchema, saved, { ignoreUnknownFields: true });
 
 export const isFinished = ({ logs }: Attempt) =>
   logs.at(-1)?.data.case === "finished";

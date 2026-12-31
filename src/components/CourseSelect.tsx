@@ -2,15 +2,8 @@ import { Books, CircleCheckFill } from "@gravity-ui/icons";
 import { Button, Modal } from "@heroui/react";
 import clsx from "clsx";
 
-import { courses, languages } from "@/data/course";
-
-function exerciseCount(course: string) {
-  const count = (courses[course] ?? [])
-    .flatMap((level) => level.topics)
-    .reduce((sum, topic) => sum + topic.exercises.length, 0);
-
-  return `${count} ${count === 1 ? "exercise" : "exercises"}`;
-}
+import { languages } from "@/data/course";
+import { exerciseCount } from "@/utils/course";
 
 /** An icon button that opens the courses as cards. Choosing one closes them. */
 export default function CourseSelect({

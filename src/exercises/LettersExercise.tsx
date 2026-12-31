@@ -6,9 +6,8 @@ import { ChevronLeft, ChevronRight } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import { latest, type NewLog } from "./progress";
-import { useProgress } from "./useProgress";
-
+import { latest, type NewLog } from "@/utils/progress";
+import { useProgress } from "@/hooks/useProgress";
 import SeeResults from "@/components/practice/SeeResults";
 
 /** Learn an alphabet: one letter in detail, with every letter below to jump to. */

@@ -15,9 +15,9 @@ import LettersExercise from "./LettersExercise";
 import MultipleChoiceExercise from "./MultipleChoiceExercise";
 import TypingExercise from "./TypingExercise";
 import GapBankExercise from "./GapBankExercise";
-import { newProgress } from "./progress";
-import { useProgress } from "./useProgress";
 
+import { newProgress } from "@/utils/progress";
+import { useProgress } from "@/hooks/useProgress";
 import LoadingBody from "@/components/LoadingBody";
 import Summary from "@/components/Summary";
 import { ProgressSchema } from "@/gen/exercises/progress/v1/progress_pb";

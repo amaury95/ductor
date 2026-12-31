@@ -1,17 +1,21 @@
 import type { FormEvent, KeyboardEvent } from "react";
 import type { ExerciseProps } from "@/content/types";
 import type { Typing, TypingItem } from "@/gen/exercises/typing/v1/typing_pb";
-import type { PracticeOutcome } from "./practice";
+import type { PracticeOutcome } from "@/utils/practice";
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Kbd, Label, TextArea, TextField } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import { articleOf, diagnoseMistake, type Article } from "./german";
-import { itemsLeft, matchAnswer, normalizeAnswer, resultOf } from "./practice";
-import { countResults } from "./progress";
-import { useProgress } from "./useProgress";
-
+import { articleOf, diagnoseMistake, type Article } from "@/utils/german";
+import {
+  itemsLeft,
+  matchAnswer,
+  normalizeAnswer,
+  resultOf,
+} from "@/utils/practice";
+import { countResults } from "@/utils/progress";
+import { useProgress } from "@/hooks/useProgress";
 import AnswerComparison from "@/components/practice/AnswerComparison";
 import AttemptFooter from "@/components/practice/AttemptFooter";
 import FlipCard from "@/components/practice/FlipCard";

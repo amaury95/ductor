@@ -1,16 +1,15 @@
 import type { ExerciseProps } from "@/content/types";
 import type { ConceptCards } from "@/gen/exercises/self_check/v1/concept_cards_pb";
-import type { PracticeOutcome } from "./practice";
+import type { PracticeOutcome } from "@/utils/practice";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, Xmark } from "@gravity-ui/icons";
 import { Button } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
-import { itemsLeft, resultOf } from "./practice";
-import { countResults } from "./progress";
-import { useProgress } from "./useProgress";
-
+import { itemsLeft, resultOf } from "@/utils/practice";
+import { countResults } from "@/utils/progress";
+import { useProgress } from "@/hooks/useProgress";
 import FlipCard from "@/components/practice/FlipCard";
 import { en as labels } from "@/components/practice/labels";
 import OutcomeHeading from "@/components/practice/OutcomeHeading";

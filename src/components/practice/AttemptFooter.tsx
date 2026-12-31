@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { Counts } from "@/exercises/progress";
+import type { Counts } from "@/utils/progress";
 import type { PracticeLabels } from "./labels";
 
 import { ArrowRight } from "@gravity-ui/icons";

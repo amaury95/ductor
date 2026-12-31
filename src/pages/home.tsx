@@ -1,18 +1,31 @@
+import { useEffect, useState } from "react";
 import { Button } from "@heroui/react";
 import { Layout, useLayout } from "@amauryuh/ui";
 import { Link } from "react-router-dom";
 
+import LoadingBody from "@/components/LoadingBody";
 import PageNavigation from "@/components/PageNavigation";
 import Task from "@/components/Task";
-import { latestExercises } from "@/data/course";
+import { routeToContinue } from "@/utils/routeToContinue";
 
-// The course data is static, so the latest exercise is found once. If several share the
-// latest date, the first in course order is shown.
-const [latest] = latestExercises();
-
-/** The task with the latest date, or a welcome while there are no tasks. */
+/** The exercise to go on with, or a welcome while there are none. */
 export default function HomePage() {
-  return latest ? <Task route={latest.exercise.route} /> : <Welcome />;
+  const [found, setFound] = useState<{ route?: string }>();
+
+  // Only once: the exercise stays, with its summary, when the learner finishes it here
+  useEffect(() => {
+    void routeToContinue().then((route) => setFound({ route }));
+  }, []);
+
+  if (!found)
+    return (
+      <>
+        <PageNavigation />
+        <LoadingBody />
+      </>
+    );
+
+  return found.route ? <Task route={found.route} /> : <Welcome />;
 }
 
 function Welcome() {

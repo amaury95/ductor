@@ -1,4 +1,4 @@
-// Checks the hints after a wrong German answer. Run: node --test src/exercises/german.test.mjs
+// Checks the hints after a wrong German answer. Run: node --test src/utils/german.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

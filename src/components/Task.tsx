@@ -6,9 +6,9 @@ import { Button, Spinner } from "@heroui/react";
 import { Layout } from "@amauryuh/ui";
 
 import PageNavigation from "@/components/PageNavigation";
-import { readAssignment } from "@/content/assignment";
-import { contentUrl } from "@/content/storage";
-import { findExercise, nextLink } from "@/data/course";
+import { readAssignment } from "@/utils/assignment";
+import { contentUrl } from "@/utils/urls";
+import { findExercise, nextLink } from "@/utils/course";
 import Assignment from "@/exercises/Assignment";
 
 /** The exercise whose content lives at `route` (downloaded if it isn't yet), with its top bar. */

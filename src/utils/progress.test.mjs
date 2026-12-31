@@ -1,4 +1,4 @@
-// Run: node --test src/exercises/progress.test.mjs
+// Run: node --test src/utils/progress.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
 

@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
 
-import { readAssignment } from "../content/assignment.ts";
+import { readAssignment } from "../utils/assignment.ts";
 
 const root = new URL("../../", import.meta.url).pathname;
 const content = join(root, "content");

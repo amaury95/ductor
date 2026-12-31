@@ -1,17 +1,12 @@
 import type { ReactNode } from "react";
-import type { PracticeOutcome } from "@/exercises/practice";
+import type { PracticeOutcome } from "@/utils/practice";
 
 import clsx from "clsx";
 import { useState } from "react";
 
 import { practiceCard } from "./practiceCard";
 
-/** The page of a picture on Wikimedia Commons, with its author and licence. */
-const sourceOf = (image: string) =>
-  image.replace(
-    /^.*\/commons\/(?:thumb\/)?\w\/\w\w\/([^/?]+).*$/,
-    "https://commons.wikimedia.org/wiki/File:$1",
-  );
+import { picturePage } from "@/utils/urls";
 
 /** A card with the prompt on the front, which turns over once there is a back to show. */
 export default function FlipCard({
@@ -74,7 +69,7 @@ export default function FlipCard({
             {shown && (
               <a
                 className="mt-4 self-start text-xs text-muted underline"
-                href={sourceOf(shown)}
+                href={picturePage(shown)}
                 rel="noreferrer"
                 target="_blank"
               >
