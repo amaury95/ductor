@@ -1,13 +1,14 @@
 # How practice rounds are scheduled
 
-`typing` uses the round rules described here, `spacedRetrieval` in [practice.ts](../../../../src/utils/practice.ts). `multiple-choice` and `concept-cards` use `singleRetrieval`: one correct attempt clears an item, and misses still come back after up to two prompts. `gap-choice` and `gap-bank` have no rounds of items: the whole text is graded at once.
+`itemsLeft` in [practice.ts](../../../../src/utils/practice.ts) decides what comes next, from the logs alone.
 
-1. **Items come in content order.** A round is never shuffled, so content can place contrasts side by side, such as `kein Glas` next to `keine Gläser`.
-2. **Every attempt shows the correct answer.** That includes correct attempts, and passing counts as a miss.
-3. **A miss or pass comes back after up to two other prompts** (`RETRY_GAP`), while the feedback is fresh. That retry is answered from short-term memory, so it doesn't count: answered correctly, it only sends the item to the end of the queue.
-4. **An item leaves after two spaced correct answers in a row** (`REQUIRED_CORRECT`). After each counted correct answer, the item goes to the end of the queue. A miss or pass starts the run again.
+1. **Items come in the order of the content.** A round is never shuffled, so contrasts can sit side by side.
+2. **Every attempt shows the right answer,** also after a right one. A pass counts as a miss.
+3. **A miss comes back after up to two other items** (`RETRY_GAP`), while the feedback is fresh.
+4. **Multiple choice and concept cards:** one right answer clears an item.
+5. **Typing:** an item needs two right answers in a row (`REQUIRED_CORRECT`), with the rest of the queue in between. The quick retry after a miss comes from short-term memory, so it doesn't count.
 
-Saved rounds store the run per item in `round.hits[id]`. `0` marks an item that was just missed and is waiting for its quick retry.
+Gap choice and gap bank have no rounds: the whole text is graded at once.
 
 ## Why
 
@@ -22,7 +23,9 @@ These rules follow the three reviews listed [below](#references). Each line belo
 
 ## References
 
-- Roediger, H. L., III, & Butler, A. C. (2011). The critical role of retrieval practice in long-term retention. _Trends in Cognitive Sciences, 15_(1), 20–27. https://doi.org/10.1016/j.tics.2010.09.003. Copy: [papers/roediger-butler-2011-retrieval-practice.pdf](papers/roediger-butler-2011-retrieval-practice.pdf), from [this PDF](https://bpb-us-e2.wpmucdn.com/sites.wustl.edu/dist/8/805/files/2026/06/Roediger-and-Butler-2011-The-critical-role-of-retrieval-practice-in-long-term-retention.pdf).
-- Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. _Psychological Bulletin, 132_(3), 354–380. https://doi.org/10.1037/0033-2909.132.3.354. Copy: [papers/cepeda-et-al-2006-distributed-practice.pdf](papers/cepeda-et-al-2006-distributed-practice.pdf), from [this PDF](https://www.evullab.org/pdf/CepedaPashlerVulWixtedRohrer-PB-2006.pdf).
-- Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques. _Psychological Science in the Public Interest, 14_(1), 4–58. https://doi.org/10.1177/1529100612453266. Copy: [papers/dunlosky-et-al-2013-effective-learning-techniques.pdf](papers/dunlosky-et-al-2013-effective-learning-techniques.pdf), from [this PDF](https://www.whz.de/fileadmin/lehre/hochschuldidaktik/docs/dunloskiimprovingstudentlearning.pdf).
+Copies are in `papers/` on the owner's computer. Git ignores them, because they aren't ours to share.
+
+- Roediger, H. L., III, & Butler, A. C. (2011). The critical role of retrieval practice in long-term retention. _Trends in Cognitive Sciences, 15_(1), 20–27. https://doi.org/10.1016/j.tics.2010.09.003. [PDF](https://bpb-us-e2.wpmucdn.com/sites.wustl.edu/dist/8/805/files/2026/06/Roediger-and-Butler-2011-The-critical-role-of-retrieval-practice-in-long-term-retention.pdf).
+- Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. _Psychological Bulletin, 132_(3), 354–380. https://doi.org/10.1037/0033-2909.132.3.354. [PDF](https://www.evullab.org/pdf/CepedaPashlerVulWixtedRohrer-PB-2006.pdf).
+- Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques. _Psychological Science in the Public Interest, 14_(1), 4–58. https://doi.org/10.1177/1529100612453266. [PDF](https://www.whz.de/fileadmin/lehre/hochschuldidaktik/docs/dunloskiimprovingstudentlearning.pdf).
 - Not read, so not relied on: Adesope, O. O., Trevisan, D. A., & Sundararajan, N. (2017). Rethinking the use of tests: A meta-analysis of practice testing. _Review of Educational Research, 87_(3), 659–701. https://doi.org/10.3102/0034654316689306. No readable copy was available.
