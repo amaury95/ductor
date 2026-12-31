@@ -197,9 +197,9 @@ function Workspace({ content }: ExerciseProps<Coding>) {
                 </span>
               )}
             </h2>
-            <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-separator bg-surface px-3 py-2">
+            <Layout.Scrollable className="flex-1 rounded-xl border border-separator bg-surface px-3 py-2">
               <Outcome limitMs={limitMs} shown={shown} />
-            </div>
+            </Layout.Scrollable>
           </section>
         </div>
 

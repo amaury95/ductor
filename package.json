@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@amauryuh/data": "^0.8.0",
-    "@amauryuh/ui": "^0.7.1",
+    "@amauryuh/ui": "^0.7.2",
     "@bufbuild/protobuf": "2.17.0",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/language": "^6.13.1",
