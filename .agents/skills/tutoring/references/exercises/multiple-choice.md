@@ -34,4 +34,4 @@ JSON
 
 - **Options appear in a random order.** Never write "the first answer".
 - **Don't let the right option give itself away:** it shouldn't be the longest, and each wrong one should be a mistake people really make.
-- Choosing never makes a skill solid in the progress tracker. Follow it with typing.
+- Choosing never makes a skill solid in the progress tracker.

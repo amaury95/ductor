@@ -9,14 +9,12 @@ Record what the learner did, then give them the one exercise that helps most now
 
 ## Rules
 
-1. **The course plan decides.** `content/<language>/COURSE.md` and the `CONTENT.md` of the learner's level say what comes next and when to move on. Where they say nothing, [structure.md](../course-design/references/structure.md) does. Older courses have `data/courses/<language>/guide.md` instead.
+1. **The course plan decides.** `content/<language>/COURSE.md` and the `CONTENT.md` of the learner's level say how to teach: the steps, what comes next, when to move on and how to write. Older courses have `data/courses/<language>/guide.md` instead. Where a course has no rule, follow its existing exercises, and say so in your reply.
 2. **Only evidence counts:** logs, and what the learner tells you. An exercise that was published isn't one that was done.
-3. **Teach before you test,** unless the plan asks for a diagnostic.
-4. **One exercise at a time.** Use one that's already in the course if it fits. If not, write one, and never prepare more: the next result decides what follows.
-5. **Practise what's weak, then what's due, then move on.** Don't wait until everything is solid. If two exercises of the same type didn't help, change the approach.
-6. **Change data only with the scripts:** exercises, the course list and progress. Keep no scores or mistakes anywhere else.
-7. **Never edit, rename or delete a published exercise.** Learners don't receive changes: [add a new version](references/exercises.md#changing-a-published-exercise).
-8. **The rest is the owner's:** the app, new courses and levels, and commits. Publishing needs no commit. Never read or print `.env` or the content key.
+3. **One exercise at a time.** Use one that's already in the course if it fits. If not, write one, and never prepare more: the next result decides what follows.
+4. **Change data only with the scripts:** exercises, the course list and progress. Keep no scores or mistakes anywhere else.
+5. **Never edit, rename or delete a published exercise.** Learners don't receive changes: [add a new version](references/exercises.md#changing-a-published-exercise).
+6. **The rest is the owner's:** the app, new courses and levels, and commits. Publishing needs no commit. Never read or print `.env` or the content key.
 
 ## When a log arrives
 
@@ -49,7 +47,7 @@ P="node .agents/skills/tutoring/scripts/progress.mjs"
    | `unsure` | You can't tell: test it again |
 
    If the learner explains a mistake, judge it again with `--by-learner`. [progress.md](references/progress.md) has the other options, and how rules such as `noun-gender` work.
-3. **Choose the next exercise.** Read `$P brief <course>` and the plan. If nothing in the course fits, [create one](references/exercises.md).
+3. **Choose the next exercise.** `$P brief <course>` shows what's weak and due, and the plan says what to do about it. If nothing in the course fits, [create one](references/exercises.md).
 4. **Save the decision.** This also puts the exercise on the home page.
 
    ```bash

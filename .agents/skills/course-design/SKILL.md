@@ -1,39 +1,40 @@
 ---
 name: course-design
-description: Plan and add a Ductor course or level, and define the structure all courses share. Covers agreeing on the goal, proposing the outline, creating the course with a script, and writing its COURSE.md and CONTENT.md. Use when the owner wants a new course or level, or wants to reorganise one. For exercises, logs and progress, use the tutoring skill.
+description: Plan a new Ductor course or level, or reorganise one, and write its COURSE.md and CONTENT.md. Only when the owner asks for it. For exercises, logs and progress, use the tutoring skill.
 ---
 
 # Course design
 
-A course is planned here once, then taught with the [tutoring skill](../tutoring/SKILL.md). [structure.md](references/structure.md) defines what every course has in common: read it first. Run commands from the root of this repository.
+Plan a course with the owner once. The [tutoring skill](../tutoring/SKILL.md) then teaches it.
 
-1. **Agree on the goal.** Ask only what you can't find out: who it's for, where they start, what they want to be able to do, the language of the explanations, and any sources.
-2. **Look before you write.** Check the existing courses, recognised frameworks for the subject, and the sources (see [books.md](../tutoring/references/books.md)). Never copy a syllabus.
-3. **Propose the outline:** the levels with their goals, the first level's topics in order, and anything that differs from the shared structure. **Wait for the owner's approval.**
-4. **Create the course,** or add a level to one:
+## Rules
+
+1. **The owner decides.** Create or reorganise nothing before they approve the outline.
+2. **Start from the goal:** what the learner can do at the end. Every level and topic must lead there.
+3. **Look before you write.** Check the existing courses, recognised frameworks and the [source books](../tutoring/references/books.md). Never copy a syllabus or publish source material.
+4. **The course says how it's taught.** The skills hold only ground rules, so every teaching choice goes in `COURSE.md`: the steps of a topic, when to move on, what to review, and how to write. Don't repeat the skills there.
+5. **Plan the next level in detail, and the later ones only as goals.** Don't write exercises in advance: they come from the learner's progress.
+6. **What's published stays.** Never rename, reorder or delete a level or topic. When a rule changes, say from when it applies and what happens to topics already started.
+
+## A new course or level
+
+1. **Ask only what you can't find out:** who it's for, where they start, their goal, the language of the explanations, and any sources.
+2. **Propose the outline:** the levels with their goals, the first level's topics in order, the exercises of a topic, and when to move on. Wait for approval.
+3. **Create it** from the root of this repository:
 
    ```bash
    node .agents/skills/course-design/scripts/add-course.mjs <course>/<level> --name "Course name" --title "Level title"
    ```
 
-   It adds them to the app and creates `content/<course>/COURSE.md` and `content/<course>/<level>/CONTENT.md` from the [templates](assets/). It never overwrites a file. `--name` is only needed for a new course. `--code` sets a short label for the level, if its id is long.
-5. **Fill in both files,** replacing every `…`. Detail the first level fully. Later levels can wait until the learner gets close: until then, `COURSE.md` lists only their goals.
-6. **Hand over to tutoring.** Run `node .agents/skills/tutoring/scripts/progress.mjs init --lang <course>`, then create only the first exercise.
+   It adds them to the app, and creates `COURSE.md` and `CONTENT.md` in `content/` without overwriting anything. Leave out `--name` if the course exists. `--code` sets a short label for a level with a long id.
+4. **Replace every `…`** in the two files.
+5. **Hand over to tutoring:** run `node .agents/skills/tutoring/scripts/progress.mjs init --lang <course>`, then create the first exercise.
 
-## Names
+## The files
 
-- **A course's id is permanent:** it's in every route. Use the language code for a language, with a suffix for a second course in it (`es`, `es-travel`): such courses share the learner's words and rules. Use one short word for any other subject.
-- **If the id isn't a language code,** `COURSE.md` must say which `--language` the scripts need.
-- **Level and topic ids** are short and lower case, with `-` or `_` between words.
+A course has levels, a level has topics, and a topic has exercises. The plan is in `content/` and is never published:
 
-## Reorganise a course
+- **`<course>/COURSE.md`:** how the course is taught, and its levels
+- **`<course>/<level>/CONTENT.md`:** the level's goal, and its topics in order
 
-- **Add to `COURSE.md` and `CONTENT.md`;** leave published exercises, routes and keys as they are.
-- **Say from when a new rule applies,** and what happens to topics already started.
-- **Keep only what's specific.** If a rule suits every course, propose it to the owner for [structure.md](references/structure.md) and remove it from the course.
-
-## Never
-
-- Rename, reorder or delete a published topic.
-- Publish source material.
-- Write all of a course's exercises in advance: they're written from the learner's progress.
+**Ids are permanent,** because they're in every route. For a language, use its code, with a suffix for a second course (`es`, `es-travel`): both share the learner's words and rules. For another subject, use one short word, and say in `COURSE.md` which `--language` the scripts need.

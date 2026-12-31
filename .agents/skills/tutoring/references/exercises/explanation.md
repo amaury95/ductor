@@ -22,4 +22,3 @@ MARKDOWN
 - **Markdown:** headings, lists, tables, quotes, links, bold and italic. The page already shows the title, so start with the text.
 - **`Inline code` marks words in the language being learned.** They're shown in the word font and read out in that language. Don't use it for anything else.
 - The language comes from the route; set another with `--language <code>`.
-- Teach one bounded point, in English at the learner's level, with correct and natural examples.

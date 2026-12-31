@@ -43,14 +43,14 @@ You can download an exercise with the button beside it in the sidebar. It then w
 
 ### What a topic looks like
 
+Each course has its own steps. In a language course, for example:
+
 | Step | What you do | Why |
 |---|---|---|
 | **Overview** | Flip through cards with everything new | See what's coming. You aren't expected to know it |
 | **Recall** | Type the new items from memory | Find and close the gaps |
 | **Explanation** | Read a short lesson | Understand the rule or skill behind the topic |
 | **Homework** | A mix of typing, filling gaps and multiple choice | Use it, until you've mastered it |
-
-A course can have its own steps, but most follow this order.
 
 ## Make the most of it
 
@@ -121,5 +121,5 @@ The app is built with Vite, React 19, HeroUI v3 and Tailwind 4, on [@amauryuh/ui
 The detailed guides are the agents' skills, and they're readable for people too:
 
 - **[Tutoring](.agents/skills/tutoring/SKILL.md):** logs, progress and creating exercises
-- **[Course design](.agents/skills/course-design/SKILL.md):** new courses and their structure
+- **[Course design](.agents/skills/course-design/SKILL.md):** new courses and levels
 - **[Development](.agents/skills/development/SKILL.md):** the app itself, commands and deployment

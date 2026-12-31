@@ -34,9 +34,10 @@ JSON
 
 ## Writing rules
 
+These hold for every course. The course's plan has the rest.
+
 - **Correct and unambiguous.** Check every answer yourself, and compute numbers with a script.
 - **Your own words.** Paraphrase sources and cite them ([how to search the books](books.md)). Use only media we have the rights to.
-- **Words as they should be learned:** nouns with their article, in the language's own script. Explain in the language the learner reads best.
 - **IDs are permanent,** because progress is saved under them. Use a meaningful one or leave it out, but never a number.
 
 ## Order

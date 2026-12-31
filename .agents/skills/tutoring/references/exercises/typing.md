@@ -1,6 +1,6 @@
 # Typing
 
-The learner reads a prompt, types the answer from memory, then the card turns over to show whether it was right, the accepted answers and the note. For words, phrases, whole sentences and short computed results, in any language. This is the main practice type: producing an answer teaches more than recognising it.
+The learner reads a prompt, types the answer from memory, then the card turns over to show whether it was right, the accepted answers and the note. For words, phrases, whole sentences and short computed results, in any language.
 
 ```bash
 node .agents/skills/tutoring/scripts/add-typing.mjs es/beginner/food/typing-1 --title "Food" <<'JSON'
@@ -34,7 +34,7 @@ JSON
 | `items` | Asked in this order, so contrasts can sit side by side |
 | `id` | Optional: made from the first answer. Permanent |
 | `prompt` | A word, a sentence or a situation. It must make sense without the hint |
-| `answers` | Every accepted answer, the main one first. Nouns include their article |
+| `answers` | Every accepted answer, the main one first |
 | `hint` | Optional, shown before answering: word type, function or register. Never the answer |
 | `note` | Optional, shown after an attempt, in the answers' language: an example, a pattern or a worked solution |
 | `image` | Optional. A picture shown with the prompt: see [Pictures](../exercises.md#pictures) |
