@@ -411,12 +411,22 @@ const levels: Level[] = [
           {
             title: "Homework 1 · What do they take and see?",
             route: "de/a1/accusative-pronouns-and-common-verbs/homework-1",
-            date: "2026-12-31T09:08:15Z",
+            date: "2026-12-31T19:39:35Z",
           },
           {
             title: "Homework 2 · Lost-and-found messages",
             route: "de/a1/accusative-pronouns-and-common-verbs/homework-2",
-            date: "2026-12-31T09:47:33Z",
+            date: "2026-12-31T19:46:37Z",
+          },
+          {
+            title: "Vocabulary 5 · Errands and actions",
+            route: "de/a1/accusative-pronouns-and-common-verbs/vocabulary-5",
+            date: "2026-12-31T20:37:52Z",
+          },
+          {
+            title: "Vocabulary 6 · Errands recall",
+            route: "de/a1/accusative-pronouns-and-common-verbs/vocabulary-6",
+            date: "2026-12-31T23:37:02Z",
           },
         ],
       },

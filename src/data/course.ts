@@ -37,12 +37,12 @@ export type Level = {
 export const languages = [
   { id: "de", name: "Deutsch" },
   { id: "de-extra", name: "Deutsch Extra" },
-  { id: "da", name: "Dansk" },
-  { id: "el", name: "Ελληνικά" },
-  { id: "social", name: "Social skills" },
-  { id: "math", name: "Mathematics" },
-  { id: "test", name: "Test" },
+  // { id: "da", name: "Dansk" },
+  // { id: "el", name: "Ελληνικά" },
+  // { id: "social", name: "Social skills" },
+  // { id: "math", name: "Mathematics" },
   { id: "coding", name: "Competitive programming" },
+  // { id: "test", name: "Test" },
 ];
 
 /** The levels of each course, from its file in courses/. */
