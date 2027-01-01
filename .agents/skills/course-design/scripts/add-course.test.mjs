@@ -56,7 +56,7 @@ test("a new course is in the app, has its files, and takes exercises", async () 
   const course = readFileSync(join(root, "content/music/COURSE.md"), "utf8");
 
   assert.match(course, /# Music course/);
-  assert.match(course, /\[basics\/CONTENT\.md\]/);
+  assert.match(course, /\[Basics\]\(basics\/CONTENT\.md\)/);
   assert.doesNotMatch(course, /\{\{/);
   assert.match(
     readFileSync(join(root, "content/music/basics/CONTENT.md"), "utf8"),

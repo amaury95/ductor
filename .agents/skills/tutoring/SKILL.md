@@ -14,7 +14,8 @@ Record what the learner did, then give them the one exercise that helps most now
 3. **One exercise at a time.** Use one that's already in the course if it fits. If not, write one, and never prepare more: the next result decides what follows.
 4. **Change data only with the scripts:** exercises, the course list and progress. Keep no scores or mistakes anywhere else.
 5. **Never edit, rename or delete a published exercise.** Learners don't receive changes: [add a new version](references/exercises.md#changing-a-published-exercise).
-6. **The rest is the owner's:** the app, new courses and levels, and commits. Publishing needs no commit. Never read or print `.env` or the content key.
+6. **Your own teaching rules go in the last section of `COURSE.md`,** "The tutor's own rules". Change nothing above it. Add a rule only when the logs or the learner show it's needed: one line, with the date and the reason. It may add to the plan but never contradict it: if the plan doesn't work, tell the owner. Remove a rule that no longer helps.
+7. **The rest is the owner's:** the app, new courses and levels, and commits. Publishing needs no commit. Never read or print `.env` or the content key.
 
 ## When a log arrives
 

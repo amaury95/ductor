@@ -13,8 +13,9 @@ Plan a course with the owner once. The [tutoring skill](../tutoring/SKILL.md) th
 2. **Start from the goal:** what the learner can do at the end. Every level and topic must lead there.
 3. **Look before you write.** Check the existing courses, recognised frameworks and the [source books](../tutoring/references/books.md). Never copy a syllabus or publish source material.
 4. **The course says how it's taught.** The skills hold only ground rules, so every teaching choice goes in `COURSE.md`: the steps of a topic, when to move on, what to review, and how to write. Don't repeat the skills there.
-5. **Plan the next level in detail, and the later ones only as goals.** Don't write exercises in advance: they come from the learner's progress.
-6. **What's published stays.** Never rename, reorder or delete a level or topic. When a rule changes, say from when it applies and what happens to topics already started.
+5. **Keep `COURSE.md` short.** One table says what comes next and one rule says when a topic is mastered. Leave out what the exercise guides already say, and what no longer applies. The last section, "The tutor's own rules", starts empty and belongs to the tutor.
+6. **Plan the next level in detail, and the later ones only as goals.** Don't write exercises in advance: they come from the learner's progress.
+7. **What's published stays.** Never rename, reorder or delete a level or topic. When a rule changes, say from when it applies and what happens to topics already started.
 
 ## A new course or level
 

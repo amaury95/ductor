@@ -1,8 +1,18 @@
 # {{name}} course
 
-For … , with explanations in … . Only what's specific to this course is here.
+For … , with explanations in … .
 
-## Exercises of a topic
+**Goal:** …
+
+## Levels
+
+| Level | Goal |
+|---|---|
+| [{{title}}]({{level}}/CONTENT.md) | … |
+
+## The steps of a topic
+
+Routes are `{{course}}/<level>/<topic>/<exercise>`.
 
 | Step | Route ends with | Title | Type and size |
 |---|---|---|---|
@@ -10,29 +20,22 @@ For … , with explanations in … . Only what's specific to this course is here
 | … (understand the target) | `explanation` | `Explanation · <target>` | Explanation |
 | … (apply the target) | … | … | … |
 
-Routes are `{{course}}/<level>/<topic>/<exercise>`.
+## What comes next
 
-## When to move on
+After each log, take the first line that fits:
 
-| Result | Evidence | Next |
-|---|---|---|
-| **Mastered** | … | The next topic |
-| **Progressing** | … | … |
-| **Reinforce** | … | … |
+| What the log shows | Next |
+|---|---|
+| … (a recurring mistake) | … |
+| The topic is mastered | The next topic |
+| Anything else | The next step, with … (what to review) |
 
-- **Review:** … (when weak or older material comes back)
-- **Next level:** …
+**A topic is mastered** when …
 
-## Writing rules
-
-- …
-
-## Sources
+## Writing material
 
 - …
 
-## Levels
+## The tutor's own rules
 
-| Level | Goal | File |
-|---|---|---|
-| {{title}} | … | [{{level}}/CONTENT.md]({{level}}/CONTENT.md) |
+None yet.
